@@ -14,6 +14,7 @@ Atualizado em 08/12/2026.
 - Reta final: invasão do castelo central com força + Engenharia de cerco, coroação
   e imposto periódico de ouro e comida até o Império.
 - Repositório organizado: `jogo/`, `ias/` e `INSTRUCOES/`.
+- Conquistas com bônus permanentes, sons opcionais, caminhos no mapa e dicas do próximo passo.
 
 ## Em andamento
 

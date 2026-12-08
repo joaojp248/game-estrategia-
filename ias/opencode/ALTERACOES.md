@@ -65,6 +65,9 @@ Sessão de 08/12/2026 · jogo Terras da Coroa.
 - **Dica do próximo passo** no painel da vila (fazenda → trabalhador → serraria → laboratório → pesquisa → estoque…).
 - **HUD de pesquisa e treino**: mostra a tecnologia/fila em andamento e o tempo restante, já contando laboratórios/quartéis extras.
 - Textos de efeito do moinho, laboratório e quartel atualizados para a mecânica de múltiplos prédios.
+- **Conquistas (10 medalhas)** com bônus permanentes (vagas, produção, pesquisa, força, imposto) listadas no diálogo de Desenvolvimento; inclui metas pós-Império (Imperador, cofre cheio, mestre construtor, vale próspero).
+- **Sons sintetizados** (WebAudio, sem arquivos) ao construir, melhorar, pesquisar, cobrar moedas e clicar, com a opção “Sons do jogo” nas preferências.
+- **Níveis 4–5 mais ricos**: bandeiras extras, detalhes dourados e pináculo nas casas.
 
 ## 6. Testes
 
