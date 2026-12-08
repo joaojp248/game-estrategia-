@@ -188,6 +188,7 @@ function sprite(key,p,size,alpha=1){
 function drawVillage(){
  frontier();
  for(const m of markers)deposit(m);
+ drawPaths();
  paintPlaza();
  for(const b of [...sites,{...fort,type:'fort'}].sort((a,b)=>a.y-b.y)){
  if(b.yard)sprite('Vila/'+b.yard,{x:b.x+4.8,y:b.y+.8},17);
@@ -240,6 +241,24 @@ function actionIcon(n){
 function action(name,fn,disabled=false){const b=document.createElement('button');b.type='button';const icon=window.uiIcon?actionIcon(name):null;
  if(icon){b.innerHTML=window.uiIcon(icon);const label=document.createElement('span');label.textContent=name;b.append(label)}else b.textContent=name;
  b.disabled=disabled;b.onclick=fn;el('actions').append(b);return b}
+function autoAssign(){
+ const types=['food','wood','rock','iron','gold'],prod=sites.filter(b=>types.includes(b.type));let sent=0;
+ for(const b of prod){if(free()<=0)break;if(b.workers>0||space(b.type)<=0||(b.type==='food'&&winter()))continue;b.workers++;sent++}
+ while(free()>0){const b=prod.filter(x=>x.workers<3&&space(x.type)>0&&!(x.type==='food'&&winter())).sort((a,b)=>a.workers-b.workers)[0];if(!b)break;b.workers++;sent++}
+ if(sent)toast(sent+(sent===1?' família enviada':' famílias enviadas')+' ao trabalho.');
+ save();refresh()
+}
+function nextStep(){
+ if(!has('food'))return 'construa uma fazenda';
+ if(!sites.some(b=>b.type==='food'&&b.workers>0))return 'atribua uma família à fazenda';
+ if(!has('wood'))return 'construa uma serraria';
+ if(!has('lab'))return 'construa um laboratório para pesquisar';
+ if(realm.research)return 'pesquisa em andamento: '+tech[realm.research.key].name;
+ if(!realm.learned.length)return 'pesquise no laboratório';
+ if(['wood','rock','food','iron','gold'].some(k=>space(k)===0))return 'estoque cheio: construa celeiro ou armazém';
+ if(free()>0&&sites.some(b=>['wood','rock','food','iron','gold'].includes(b.type)&&b.workers===0))return 'distribua as famílias livres ao trabalho';
+ return 'abra Desenvolvimento para ver as metas da próxima fase'
+}
 function panel(){territoryBtn.disabled=!sites.length;progressUpdate();
  el('stock').textContent=sites.length?stockReadout():'Fundação do reino';
  el('status').textContent=sites.length?statusReadout():'Escolha uma clareira para fundar o reino.';
@@ -260,13 +279,16 @@ function panel(){territoryBtn.disabled=!sites.length;progressUpdate();
   action(ready?'Cobrar imposto · '+t.gold+' ouro + '+t.food+' comida':'Imposto em '+Math.ceil(((realm.taxReady||0)-ticks)*4)+' s',()=>{if(!ready||paused)return;const g=Math.min(t.gold,space('gold')),f=Math.min(t.food,space('food'));if(!g&&!f){toast('Armazém cheio: libere espaço para cobrar.');return}goods.gold+=g;goods.food+=f;realm.taxGold=(realm.taxGold||0)+g;realm.taxCount=(realm.taxCount||0)+1;realm.taxRate=t.gold;realm.taxReady=ticks+30;save();refresh();toast('Imposto cobrado: '+g+' ouro e '+f+' comida.')},paused||!ready||(space('gold')<1&&space('food')<1));
  }
  action('Construções',()=>{atFort=false;menu=true;refresh()})
- }else{title=active?kinds[active.type][0]:'Sua vila';detail=note||'Selecione uma construção para administrar.';
+ }else{title=active?kinds[active.type][0]:'Sua vila';
+ if(active)detail=note||'Selecione uma construção para administrar.';
+ else{const hint=nextStep();detail=(note||'Selecione uma construção para administrar.')+(hint?' · Próximo passo: '+hint:'')}
  if(active)title+=' · Nível '+level(active);
  if(active)upgradeCard(active);
  if(active&&['wood','rock','food','iron','gold'].includes(active.type)){
  const gain=gainFor(active);detail=(space(active.type)===0?'Estoque cheio · ':'')+active.workers+' trabalhando · '+free()+' livres · +'+(gain*active.workers)+' por ciclo de 4 s'+(active.type==='food'?'':' · Reserva: '+reserve(active).left);
  for(const delta of [-1,1])action(delta<0?'− Família':'+ Família',()=>{if(paused||(delta<0?active.workers===0:free()===0))return;active.workers+=delta;save();panel()},paused||(delta<0?active.workers===0:free()===0))
  }else if(active)detail=facilities(active)||(active.type==='outpost'?'Posto em serviço. Os recursos dentro da linha dourada podem ser explorados.':active.type==='house'?'Abriga mais duas famílias. Novas famílias chegam com comida em estoque.':'Acampamento · '+free()+' famílias livres. Construa uma fazenda e atribua trabalhadores.');
+ if((!active||active.type==='camp')&&free()>0)action('Distribuir famílias livres',autoAssign,paused);
  action('Construções',()=>{wanted='';menu=true;refresh()},paused);action(paused?'Continuar':'Pausar',()=>{paused=!paused;save();panel()})
  }
  el('heading').textContent=title;el('detail').textContent=storageWarning||detail
@@ -512,7 +534,7 @@ const MAX_LEVEL=5;
 function level(b){return Math.max(1,Math.min(MAX_LEVEL,b?.level||1))}
 function bestLevel(type){return sites.reduce((v,b)=>b.type===type?Math.max(v,level(b)):v,0)}
 function reach(b){return radius[b.type]?radius[b.type]+(level(b)-1)*12:0}
-const effects={camp:'+1 vaga e +12 de alcance territorial',outpost:'+12 de alcance territorial',house:'+1 vaga por nível; quintal a partir do nível 2',lab:'Pesquisa um ciclo mais rápida por nível',barracks:'+1 de força aos lanceiros por nível',mill:'+1 comida por família nas fazendas por nível',barn:'Mais capacidade de comida por nível',market:'+1 ouro por venda em cada nível',trade:'+1 unidade por compra em cada nível',tower:'+2 de força por nível',castle:'+1 vaga e +2 de força por nível'};
+const effects={camp:'+1 vaga e +12 de alcance territorial',outpost:'+12 de alcance territorial',house:'+1 vaga por nível; quintal a partir do nível 2',lab:'Cada laboratório acelera a pesquisa',barracks:'Mais força aos lanceiros por nível',mill:'Mais comida nas fazendas (todos os moinhos somam)',barn:'Mais capacidade de comida por nível',market:'+1 ouro por venda em cada nível',trade:'+1 unidade por compra em cada nível',tower:'+2 de força por nível',castle:'+1 vaga e +2 de força por nível'};
 const upgradeCosts=[{wood:14,rock:8},{wood:26,rock:16,iron:6,gold:4},{wood:48,rock:34,iron:16,gold:12},{wood:80,rock:60,iron:30,gold:26}];
 // O nível 2 abre no Povoado; 3 na Aldeia; 4 na Cidade; 5 só após a coroação.
 function upgradeStage(n){return [0,1,4,7][n-2]??7}
@@ -606,7 +628,10 @@ function levelTrim(b,p,n){
  const top=5.4+(n-3)*.7;
  ctx.strokeStyle='#e7d5a0';ctx.lineWidth=.26;ctx.beginPath();ctx.moveTo(.4,-top);ctx.lineTo(.4,-top-3.4);ctx.stroke();
  face(ctx,[[.4,-top-3.4],[2.7,-top-2.6],[.4,-top-1.5]],n>=5?'#d9b65f':'#b65a4c');
- if(n>=5){ctx.fillStyle='#f4df9d';ctx.beginPath();ctx.arc(.4,-top-3.5,.38,0,Math.PI*2);ctx.fill()}
+ if(n>=4){ctx.strokeStyle='#d8c48e';ctx.lineWidth=.2;ctx.beginPath();ctx.moveTo(-1.8,-top+.6);ctx.lineTo(-1.8,-top-2.2);ctx.stroke();face(ctx,[[-1.8,-top-2.2],[-.1,-top-1.6],[-1.8,-top-.9]],'#8fa3aa')}
+ if(n>=5){ctx.fillStyle='#f4df9d';ctx.beginPath();ctx.arc(.4,-top-3.5,.38,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f4df9dcc';for(const [fx,fy] of [[-2.6,1.2],[2.2,1.6],[-1.1,2.2]]){ctx.beginPath();ctx.arc(fx,fy,.16,0,Math.PI*2);ctx.fill()}
+  ctx.strokeStyle='#e8cd82aa';ctx.lineWidth=.14;ctx.beginPath();ctx.moveTo(-2.9,1.2);ctx.lineTo(2.6,1.6);ctx.stroke()}
  ctx.restore()
 }
 
@@ -660,7 +685,7 @@ function stockReadout(){return ['wood','rock','food','iron','gold'].map(k=>resou
 function statusReadout(){
  const eat=Math.max(1,(families-bestLevel('barn'))+(winter()?Math.ceil(families/2):0));
  const meals=Math.floor(goods.food/eat);
- return seasons[realm.season][1]+' '+seasons[realm.season][0]+' '+realm.seasonTick+'/'+SEASON_TICKS+' · Aprovação '+Math.round(realm.approval)+'% · ≈'+meals+' refeições'+(realm.crowned?' · Imposto +'+taxYield().gold+' ouro':'');
+ return seasons[realm.season][1]+' '+seasons[realm.season][0]+' '+realm.seasonTick+'/'+SEASON_TICKS+' · Aprovação '+Math.round(realm.approval)+'% · ≈'+meals+' refeições'+(realm.research?' · Pesquisa '+tech[realm.research.key].name+' '+Math.ceil(realm.research.left*4/Math.max(1,countType('lab')))+'s':'')+(realm.training?' · Treino '+Math.ceil(realm.training.left*4/Math.max(1,countType('barracks')))+'s':'')+(realm.crowned?' · Imposto +'+taxYield().gold+' ouro':'');
 }
 function storageInfo(b){const food=b.type==='barn',n=level(b),base=food?80:150,tiers=food?limits.food:limits.materials,own=Math.max(0,tiers[n]-base);return (food?'Comida':'Materiais')+' · este prédio +'+own+' · total do reino '+capacity(food?'food':'materials')+(n<MAX_LEVEL?' → +'+Math.max(0,tiers[n+1]-base)+' no nível '+(n+1):' · nível máximo')}
 effects.store='Mais espaço por material';effects.barn='Mais espaço para comida e menor consumo nas refeições';effects.dock='Mais espaço de carga e peixes no cais';
@@ -674,6 +699,24 @@ function lotError(p,n,self=null){
  if(distance(p,fort)<20+w)return 'Área reservada à fortaleza.';
  if(sites.some(b=>{const s=lotSize(level(b));return b!==self&&Math.abs(b.x-p.x)<s.w+w+.4&&Math.abs(b.y-p.y)<s.h+h+.4}))return 'Ampliação bloqueada pelo lote vizinho.';
  return ''
+}
+function drawPaths(){
+ if(!sites.length)return;
+ const nodes=[...sites.map(b=>({x:b.x,y:b.y})),{x:fort.x,y:fort.y}],links=new Set();
+ ctx.save();ctx.lineCap='round';
+ for(let i=0;i<nodes.length;i++){
+  let best=-1,bestD=1e9;
+  for(let j=0;j<nodes.length;j++){if(i===j)continue;const d=distance(nodes[i],nodes[j]);if(d<bestD){bestD=d;best=j}}
+  if(best<0||bestD>150)continue;
+  const key=Math.min(i,best)+'-'+Math.max(i,best);if(links.has(key))continue;links.add(key);
+  const a=nodes[i],b=nodes[best],mxi=Math.round((a.x+b.x)/2),myi=Math.round((a.y+b.y)/2);
+  if(height[myi*W+mxi]<.045||river[myi*W+mxi])continue;
+  const wob=(hash2(Math.min(i,best),Math.max(i,best))-.5)*9*scale,mx=ox+mxi*scale,my=oy+myi*scale;
+  ctx.beginPath();ctx.moveTo(ox+a.x*scale,oy+a.y*scale);ctx.quadraticCurveTo(mx+wob,my-wob,ox+b.x*scale,oy+b.y*scale);
+  ctx.strokeStyle='#7d674388';ctx.lineWidth=Math.max(2.5,scale*.5);ctx.stroke();
+  ctx.strokeStyle='#b39a6b66';ctx.lineWidth=Math.max(1,scale*.18);ctx.stroke()
+ }
+ ctx.restore()
 }
 function paintPlaza(){
  if(!fort)return;

@@ -57,7 +57,16 @@ Sessão de 08/12/2026 · jogo Terras da Coroa.
 - `jogo/README.md` — guia rápido atualizado.
 - `README.md`, `INSTRUCOES/` e `ias/` — organização deste repositório.
 
-## 5. Testes
+## 5. Rodada de melhorias (08/12/2026)
+
+- **Caminhos de terra** ligando as construções entre si e à fortaleza, desenhados sob os lotes.
+- **Níveis 4 e 5 mais ricos**: segunda bandeira no nível 4; detalhes dourados no nível 5.
+- **Botão “Distribuir famílias livres”**: preenche primeiro as construções vazias e depois equilibra até 3 trabalhadores por prédio.
+- **Dica do próximo passo** no painel da vila (fazenda → trabalhador → serraria → laboratório → pesquisa → estoque…).
+- **HUD de pesquisa e treino**: mostra a tecnologia/fila em andamento e o tempo restante, já contando laboratórios/quartéis extras.
+- Textos de efeito do moinho, laboratório e quartel atualizados para a mecânica de múltiplos prédios.
+
+## 6. Testes
 
 - `node build.js` gera o HTML único; scripts inline validados sem erro de sintaxe.
 - Testado no navegador em 360×640, 390×844, 800×582 e 1280×800, sem erros de console.
