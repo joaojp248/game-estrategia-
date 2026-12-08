@@ -1,0 +1,66 @@
+# Alterações · OpenCode (SubQ Savant 1.4 Free)
+
+Sessão de 08/12/2026 · jogo Terras da Coroa.
+
+## 1. Interface e mapa
+
+- Interface mobile em pt-BR pensada para telefone em retrato: HUD com ícones,
+  painel inferior em cartas, zoom flutuante e menu ilustrado com o castelo ao
+  entardecer.
+- Livro de construções em cartas, com abas por seção (Vila, Produção, Conhecimento,
+  Comércio, Defesa, Mar), custo e estado (`usadas / limite`, fase ou pesquisa).
+- Mapa mais bonito: lotes com gradiente, sombra, cerca, fileiras de plantação e
+  detalhes por tipo de construção; praça em volta da fortaleza central.
+- Casas desenhadas com telhados, asas e torre conforme o nível; lote cresce
+  suavemente com o nível (`lotSize`).
+- Porto com desenho ampliado e melhorias até o nível 5.
+
+## 2. Progressão
+
+- **9 fases:** Povoado, Aldeia, Burgo, Vila, Cidade, Cidade fortificada, Capital,
+  Reino coroado, Império. Metas, custos e exigências crescentes; migração de saves
+  antigos (`realm.stageVersion=3`).
+- **Limite de construções por fase** (`buildCaps`): ex.: no Povoado só cabe
+  1 fazenda, 1 serraria e 1 pedreira; fases seguintes liberam mais unidades do
+  mesmo tipo. Construções antigas nunca são apagadas.
+- **Pesquisa obrigatória** (`permitTech`): quase todos os prédios exigem uma
+  tecnologia do laboratório antes de serem erguidos (celeiro/quartel →
+  Administração; moinho → Arado de ferro; mercado/posto comercial/mina de ouro →
+  Rotas comerciais; armazém/torre → Alvenaria; castelo → Muralhas espessas; etc.).
+- **Níveis 1–5** em todas as construções, com botão “Melhorar” sempre visível,
+  custos progressivos e efeitos por nível (vagas, produção, armazenamento, força,
+  alcance). Níveis 4 e 5 exigem Cidade / Reino coroado.
+- **Reta final:** o castelo central exige Capital, 40 de força, quartel,
+  Engenharia de cerco e 28 comida. A invasão coroa o reino (fase 7) e libera o
+  imposto.
+- **Imposto:** botão manual no castelo e coleta automática periódica (ouro e
+  comida) após a coroação, com contador de coletas, até o Império.
+
+## 3. Mecânicas e correções
+
+- `price()` agora escala com a quantidade já construída do mesmo tipo.
+- `strength()` soma a força de todas as torres de vigia (não só a melhor).
+- `millPower()` soma moinhos extras ao bônus das fazendas.
+- Pesquisa e treinamento aceleram com mais laboratórios / quartéis.
+- Armazenamento soma a contribuição de todos os celeiros/armazéns.
+- CSS inválido (`border-left:5-level(b)px`) corrigido para `5px`.
+- `upgradeStage()` corrigido: nível 2 exige Povoado, 3 Aldeia, 4 Cidade,
+  5 Reino coroado.
+- Texto de ajuda atualizado para níveis 1–5, limites por fase e pesquisas.
+
+## 4. Arquivos alterados
+
+- `jogo/index.dev.html` — jogo, progressão, construções, limites, pesquisas,
+  fortaleza e desenho do mapa.
+- `jogo/ui.js` / `jogo/ui.css` — HUD, chip de imposto, estilos e botão de melhoria.
+- `jogo/build.js` — gera `jogo/index.html` autocontido.
+- `jogo/README.md` — guia rápido atualizado.
+- `README.md`, `INSTRUCOES/` e `ias/` — organização deste repositório.
+
+## 5. Testes
+
+- `node build.js` gera o HTML único; scripts inline validados sem erro de sintaxe.
+- Testado no navegador em 360×640, 390×844, 800×582 e 1280×800, sem erros de console.
+- Fluxos testados: fundação do reino, limites de construção, pesquisa, melhoria de
+  nível, invasão do castelo central, imposto manual e automático, fases até o
+  Império.
