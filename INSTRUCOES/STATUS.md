@@ -20,6 +20,13 @@ Atualizado em 09/12/2026.
 - **Criação do mundo sem recarregar:** criar, carregar da lista, carregar arquivo
   e recomeçar entram direto no mapa; nome é opcional (Vale das Marés) e o jogo
   avisa se o navegador bloquear o salvamento.
+- **Tamanho do mapa:** Pequeno (480×320), Médio (720×480) e Grande (960×640)
+  escolhido na criação e guardado no mundo e no arquivo de save.
+- **Dificuldade ampliada:** além de 1–3 rivais e da agressividade, cada
+  dificuldade muda produção, fome, aprovação inicial, famílias iniciais e
+  recursos iniciais (Pacífico é farto; Lenda é escasso).
+- **Menu renovado:** brilho dourado, animação escalonada dos botões, reflexo no
+  botão principal e medalhão nos ícones dos atalhos.
 - **Rivais:** até três casas inimigas por mapa, com capitais desenhadas, estágio,
   poder e relação; a dificuldade do mundo define 1–3 rivais e a agressividade
   (Pacífico, Senhor da guerra, Conquistador e Lenda).
