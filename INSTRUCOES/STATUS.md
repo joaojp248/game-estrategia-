@@ -16,6 +16,9 @@ Atualizado em 09/12/2026.
 - Repositório organizado: `jogo/`, `ias/` e `INSTRUCOES/`.
 - **Trabalho em vários chats:** `AGENTS.md`, quadro `TAREFAS.md`, comandos em
   `.opencode/` e fluxo documentado em `INSTRUCOES/FLUXO.md`.
+- **T04 · Sprites texturizados e progressão balanceada:** acabamento com sombra,
+  luz e grão nos prédios, castelo evolutivo, tochas/anel nos níveis 4–5 e metas de
+  fase ajustadas pela dificuldade.
 - Conquistas com bônus permanentes, sons opcionais, caminhos no mapa e dicas do próximo passo.
 - Batalha de cerco ao castelo central em rodadas (em vez de conquista instantânea).
 - Entrada com “Entrar no save” liberada só depois de criar/salvar um mundo.

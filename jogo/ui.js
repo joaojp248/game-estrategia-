@@ -188,10 +188,10 @@ if(welcome){
       <label>Semente do mapa <small>(opcional)</small><input id="worldSeed" inputmode="numeric" placeholder="Aleatória"></label>
       <fieldset class="diffPick" id="diffPick">
         <legend>Dificuldade do mundo</legend>
-        <label class="diffOpt"><input type="radio" name="difficulty" value="pacifico"><span><b>Pacífico</b><small>1 rival fraco · aprenda sem pressa</small></span></label>
-        <label class="diffOpt"><input type="radio" name="difficulty" value="normal" checked><span><b>Senhor da guerra</b><small>2 rivais · disputa equilibrada</small></span></label>
-        <label class="diffOpt"><input type="radio" name="difficulty" value="dificil"><span><b>Conquistador</b><small>3 rivais agressivos</small></span></label>
-        <label class="diffOpt"><input type="radio" name="difficulty" value="lendario"><span><b>Lenda</b><small>3 rivais ferozes e rápidos</small></span></label>
+        <label class="diffOpt"><input type="radio" name="difficulty" value="pacifico"><span><b>Pacífico</b><small>1 rival fraco · metas leves</small></span></label>
+        <label class="diffOpt"><input type="radio" name="difficulty" value="normal" checked><span><b>Senhor da guerra</b><small>2 rivais · metas equilibradas</small></span></label>
+        <label class="diffOpt"><input type="radio" name="difficulty" value="dificil"><span><b>Conquistador</b><small>3 rivais agressivos · metas maiores</small></span></label>
+        <label class="diffOpt"><input type="radio" name="difficulty" value="lendario"><span><b>Lenda</b><small>3 rivais ferozes · metas duras</small></span></label>
       </fieldset>
       <button id="makeWorld" class="primary">Criar e salvar</button>
     </div>
