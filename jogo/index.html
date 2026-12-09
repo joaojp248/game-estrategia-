@@ -908,7 +908,7 @@ function drawVillage(){
  const pos=b.type==='rock'?{x:b.x+3,y:b.y-2}:b;
  ctx.save();ctx.translate(ox+pos.x*scale,oy+pos.y*scale);ctx.scale(scale,scale);
  oval(ctx,.9,-.2,b.type==='fort'?7:4.8,1.65,'#484b3559');ctx.restore();
- paintLot(b);if(b.type==='house')raisedHouse(b,pos);else if(b.type==='dock'){ctx.save();ctx.translate(ox+b.x*scale,oy+b.y*scale);ctx.scale(scale,scale);for(let i=0;i<7;i++){ctx.fillStyle=i%2?'#ae8859':'#95734b';ctx.fillRect(i-3,-1,1,3)}ctx.restore();sprite('Comércio/posto-comercial',pos,24+(level(b)-1)*3);if(level(b)>1)levelTrim(b,pos,level(b))}else if(b.type!=='fort'&&level(b)>1){const shown=Math.min(3,level(b));sprite(b.type+shown,pos,30+(level(b)-1)*4);if(level(b)>3)levelTrim(b,pos,level(b));if(b.type==='castle')castleDressing(b,pos,level(b))}else if(b.type==='rock')sprite('Vila/acampamento',pos,18);
+ paintLot(b);if(b.type==='house')raisedHouse(b,pos);else if(b.type==='dock'){ctx.save();ctx.translate(ox+b.x*scale,oy+b.y*scale);ctx.scale(scale,scale);for(let i=0;i<7;i++){ctx.fillStyle=i%2?'#ae8859':'#95734b';ctx.fillRect(i-3,-1,1,3)}ctx.restore();sprite('Comércio/posto-comercial',pos,24+(level(b)-1)*3);if(level(b)>1)levelTrim(b,pos,level(b))}else if(b.type!=='fort'&&level(b)>1){const shown=Math.min(3,level(b)),n=level(b);if(b.type==='castle')castleTowers(b,pos,n);sprite(b.type+shown,pos,30+(n-1)*4);if(n>3)levelTrim(b,pos,n);if(b.type==='castle')castleWard(b,pos,n)}else if(b.type==='rock')sprite('Vila/acampamento',pos,18);
  else sprite(b.type==='fort'?(realm.crowned?'Fortificações/castelo-imperial':'Apoio/fortaleza-neutra'):kinds[b.type][1],pos,b.type==='fort'?42:30);
  }
 if(active&&!mode&&!menu&&!atFort&&active.type!=='dock'&&level(active)<MAX_LEVEL)outlineLot(active,level(active)+1,!lotError(active,level(active)+1,active));
@@ -1703,31 +1703,81 @@ function levelTrim(b,p,n){
  ctx.restore()
 }
 // O castelo do reino cresce em volta do sprite: torres laterais, bandeiras e cúpula dourada.
-function castleDressing(b,p,n){
+// O castelo ganha estruturas a cada nível: torres com telhado, torre central,
+// muralha com portão iluminado, bandeiras que tremulam e coroa no nível 5.
+function castleTowers(b,p,n){
  if(n<2)return;
- const size=30+(n-1)*4;
+ const S=30+(n-1)*4,gy=S*.22;
  ctx.save();ctx.translate(ox+p.x*scale,oy+p.y*scale);ctx.scale(scale,scale);
- const base=size*.15,hw=size*.5;
- for(const side of [-1,1]){
-  const x=side*hw*.74,tw=size*.09,th=size*(.20+.05*(n-2));
-  oval(ctx,x+tw*.3,base+.35,tw*.85,tw*.28,'#3d3a2a44');
-  face(ctx,[[x-tw,base],[x-tw,base-th],[x,base-th],[x,base]],'#93886f');
-  face(ctx,[[x,base],[x,base-th],[x+tw,base-th],[x+tw,base]],'#6b6352');
-  ctx.fillStyle='#a99d83';for(let i=-1;i<=1;i++)ctx.fillRect(x+i*tw*.8-tw*.28,base-th-1.1,tw*.48,1.1);
-  ctx.fillStyle='#57493a';ctx.fillRect(x-.08,base-th-2.2,.16,1.1);
-  if(n>=3)face(ctx,[[x+.08,base-th-2.2],[x+tw*1.6,base-th-1.75],[x+.08,base-th-1.2]],side<0?'#c7a45a':'#b25a4a')
+ function pennant(x,y,h,color,phase){
+  const wave=Math.sin((ticks+phase)*.9)*h*.16;
+  face(ctx,[[x,y],[x+h*.8+wave,y+h*.3],[x,y+h*.55]],color)
  }
+ function tower(x,tw,th,roof){
+  oval(ctx,x,gy+.5,tw*1.25,tw*.4,'#3b372944');
+  face(ctx,[[x-tw,gy],[x-tw,gy-th],[x,gy-th],[x,gy]],'#a59a80');
+  face(ctx,[[x,gy],[x,gy-th],[x+tw,gy-th],[x+tw,gy]],'#736a56');
+  ctx.strokeStyle='#5d554466';ctx.lineWidth=.22;
+  for(let j=1;j<4;j++){ctx.beginPath();ctx.moveTo(x-tw,gy-th*j/4);ctx.lineTo(x,gy-th*j/4);ctx.stroke();ctx.beginPath();ctx.moveTo(x,gy-th*j/4);ctx.lineTo(x+tw,gy-th*j/4);ctx.stroke()}
+  for(let i=-1;i<=1;i++){ctx.fillStyle='#b5aa8e';ctx.fillRect(x+i*tw*.72-tw*.22,gy-th-1,tw*.44,1)}
+  const ry=gy-th;
+  face(ctx,[[x-tw-.8,ry],[x,ry-S*.13],[x+tw+.8,ry]],roof);
+  face(ctx,[[x,ry-S*.13],[x+tw+.8,ry],[x+tw*.4,ry+.3]],'#00000033');
+  ctx.strokeStyle='#4b4234';ctx.lineWidth=.18;ctx.beginPath();ctx.moveTo(x,ry-S*.13);ctx.lineTo(x,ry-S*.23);ctx.stroke();
+  pennant(x,ry-S*.23,S*.10,n>=5?'#e8c87a':n>=3?'#b25a4a':'#8fa3aa',x);
+  if(n>=4){
+   ctx.fillStyle='#d9b25faa';ctx.fillRect(x-tw,gy-th*.55,tw*2,.35);
+   const g=ctx.createRadialGradient(x,gy-th*.35,.1,x,gy-th*.35,tw);
+   g.addColorStop(0,'#ffd27a88');g.addColorStop(1,'#ffd27a00');
+   ctx.fillStyle=g;ctx.fillRect(x-tw,gy-th*.35-tw,tw*2,tw*2);
+   ctx.fillStyle='#ffe6a8';ctx.fillRect(x-.35,gy-th*.35-.35,.7,.7)
+  }
+ }
+ const th=S*(.24+.06*(n-2)),tw=S*.09;
+ const roof=n===2?'#4f6f66':n===3?'#8a4a3c':n===4?'#8a4a3c':'#c9a24f';
+ tower(-S*.40,tw,th,roof);tower(S*.40,tw,th,roof);
  if(n>=4){
-  const cy=-size*.36;
-  const g=ctx.createRadialGradient(0,cy,1,0,cy,size*.16);
-  g.addColorStop(0,'#ffe9ad');g.addColorStop(.65,'#d9b25f');g.addColorStop(1,'#8a6a33');
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,cy,size*.10,size*.13,0,Math.PI,0);ctx.fill();
-  ctx.fillStyle='#f6dfa0';ctx.beginPath();ctx.arc(0,cy-size*.13,.55,0,Math.PI*2);ctx.fill();
+  const h=S*(.60+.05*(n-4)),sw=S*.045;
+  face(ctx,[[-sw,gy],[-sw,gy-h],[0,gy-h],[0,gy]],'#b0a58a');
+  face(ctx,[[0,gy],[0,gy-h],[sw,gy-h],[sw,gy]],'#7b725d');
+  if(n>=5){
+   const g=ctx.createRadialGradient(0,gy-h-S*.08,.5,0,gy-h-S*.08,S*.18);
+   g.addColorStop(0,'#ffe9ad');g.addColorStop(.6,'#d9b25f');g.addColorStop(1,'#8a6a33');
+   ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,gy-h-S*.02,sw*1.6,sw*2.1,0,Math.PI,0);ctx.fill();
+   ctx.fillStyle='#f6dfa0';ctx.beginPath();ctx.arc(0,gy-h-S*.18,.5,0,Math.PI*2);ctx.fill();
+  }else face(ctx,[[-sw-.6,gy-h],[0,gy-h-S*.14],[sw+.6,gy-h]],'#8a4a3c');
+  const top=gy-h-(n>=5?S*.18:S*.14);
+  pennant(0,top,S*.14,n>=5?'#e8c87a':'#b25a4a',1.7);
  }
  if(n>=5){
-  const glow=ctx.createRadialGradient(0,-size*.3,2,0,-size*.3,size*.55);
-  glow.addColorStop(0,'#ffe9a63d');glow.addColorStop(1,'#ffe9a600');
-  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,-size*.3,size*.55,0,Math.PI*2);ctx.fill();
+  const glow=ctx.createRadialGradient(0,gy-S*.45,2,0,gy-S*.45,S*.5);
+  glow.addColorStop(0,'#ffe9a62e');glow.addColorStop(1,'#ffe9a600');
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,gy-S*.45,S*.5,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore()
+}
+function castleWard(b,p,n){
+ if(n<2)return;
+ const S=30+(n-1)*4,gy=S*.22,wh=S*.13;
+ ctx.save();ctx.translate(ox+p.x*scale,oy+p.y*scale);ctx.scale(scale,scale);
+ // Muralha frontal com ameias.
+ face(ctx,[[-S*.40,gy-wh],[S*.40,gy-wh],[S*.40,gy],[-S*.40,gy]],'#9c9179');
+ face(ctx,[[-S*.40,gy-wh],[S*.40,gy-wh],[S*.40,gy-wh+1.6],[-S*.40,gy-wh+1.6]],'#b9ad91');
+ ctx.fillStyle='#6f6653';for(let i=0;i<8;i++)ctx.fillRect(-S*.40+i*S*.10+S*.01,gy-wh-1.1,S*.05,1.1);
+ ctx.fillStyle='#7a705955';for(let i=0;i<5;i++)ctx.fillRect(-S*.38+i*S*.15,gy-wh*.55,S*.10,.5);
+ // Portão em arco, com madeira e luz interna.
+ const gw=S*.15,gh=wh*.95;
+ ctx.fillStyle='#2c2620';ctx.beginPath();ctx.moveTo(-gw/2,gy);ctx.lineTo(-gw/2,gy-gh*.7);ctx.quadraticCurveTo(0,gy-gh*1.45,gw/2,gy-gh*.7);ctx.lineTo(gw/2,gy);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#5e4a33';for(let i=-1;i<=1;i++)ctx.fillRect(i*gw*.22-.15,gy-gh*.8,.3,gh*.8);
+ if(n>=3){
+  const g=ctx.createRadialGradient(0,gy-gh*.55,.2,0,gy-gh*.55,gw*.9);
+  g.addColorStop(0,'#ffd27a99');g.addColorStop(1,'#ffd27a00');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,gy-gh*.55,gw*.9,0,Math.PI*2);ctx.fill();
+ }
+ for(const sx of [-gw*.8,gw*.8]){
+  ctx.fillStyle='#4a3a26';ctx.fillRect(sx-.15,gy-wh*.9,.3,wh*.9);
+  ctx.fillStyle='#f2b25c';ctx.beginPath();ctx.ellipse(sx,gy-wh*.95,.35,.55,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffe7a9';ctx.beginPath();ctx.ellipse(sx,gy-wh*1.0,.15,.3,0,0,Math.PI*2);ctx.fill();
  }
  ctx.restore()
 }

@@ -31,10 +31,16 @@ cache, sem custo a cada quadro.
 
 ### Castelo do reino
 
-- Níveis 2–5 ganham torres laterais de pedra com ameias.
-- A partir do nível 3, as torres recebem bandeiras (dourada e rubra).
-- Nível 4 adiciona uma cúpula dourada sobre o prédio principal.
-- Nível 5 ganha um brilho dourado em volta, além do anel no chão.
+- O castelo ganha estrutura própria a cada nível (não só bandeira):
+  - **Nível 2:** torres laterais de pedra com telhado e muralha frontal com
+    ameias, portão em arco e tochas.
+  - **Nível 3:** telhados vermelhos, bandeiras tremulando e luz no portão.
+  - **Nível 4:** torre central alta acima do castelo, faixas douradas e janelas
+    acesas nas torres.
+  - **Nível 5:** cúpula dourada, coroa no topo, halo radiante e bandeiras
+    douradas.
+- As bandeiras tremulam com o tempo do jogo (sem custo extra de quadro).
+- Desenho em duas camadas: torres atrás do sprite e muralha/portão à frente.
 
 ### Níveis 4 e 5
 

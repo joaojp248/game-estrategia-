@@ -32,12 +32,15 @@
 
 ### Castelo
 
-- `castleDressing(b, p, n)` desenha em coordenadas locais, sobre o sprite:
-  - torres laterais (±`size*.37`) com pedra clara/escura, ameias e bandeira
-    (nível 3+);
-  - cúpula dourada (nível 4+);
-  - halo dourado radial (nível 5).
-- Chamado no ramo genérico de `drawVillage` quando `b.type === 'castle'`.
+- `castleTowers(b, p, n)` desenha atrás do sprite: torres laterais com corpo de
+  pedra em duas faces, linhas de assentamento, ameias, telhado cônico (verde no
+  nível 2, rubro no 3–4, dourado no 5), mastro e bandeira tremulando
+  (`Math.sin((ticks + fase) * .9)`), faixa e janela acesa (nível 4+), e a torre
+  central alta com cúpula dourada e coroa (níveis 4–5).
+- `castleWard(b, p, n)` desenha à frente: muralha com ameias, portão em arco com
+  madeira e brilho interno (nível 3+) e tochas.
+- O ramo de `drawVillage` chama `castleTowers` antes do sprite e `castleWard`
+  depois, mantendo o castelo integrado ao desenho.
 
 ### Níveis 4 e 5
 
