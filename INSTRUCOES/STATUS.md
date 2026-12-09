@@ -17,6 +17,9 @@ Atualizado em 09/12/2026.
 - Conquistas com bônus permanentes, sons opcionais, caminhos no mapa e dicas do próximo passo.
 - Batalha de cerco ao castelo central em rodadas (em vez de conquista instantânea).
 - Entrada com “Entrar no save” liberada só depois de criar/salvar um mundo.
+- **Criação do mundo sem recarregar:** criar, carregar da lista, carregar arquivo
+  e recomeçar entram direto no mapa; nome é opcional (Vale das Marés) e o jogo
+  avisa se o navegador bloquear o salvamento.
 - **Rivais:** até três casas inimigas por mapa, com capitais desenhadas, estágio,
   poder e relação; a dificuldade do mundo define 1–3 rivais e a agressividade
   (Pacífico, Senhor da guerra, Conquistador e Lenda).

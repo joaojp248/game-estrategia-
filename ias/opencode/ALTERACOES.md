@@ -140,3 +140,38 @@ Sessão seguinte, modelo **DeepSeek V4.1 Flash Free**.
 - Cavalaria: pesquisa, treino, incremento e força do reino.
 - Menu interno: 7 toques, atalho de teclado, todos os botões e tempo 2x.
 - Layout: 360×640, 390×844 e console sem erros.
+
+## 09/12/2026 · 11:45 · Criação do mundo sem recarregar a página
+
+**Autor:** OpenCode · SubQ Savant 1.4
+
+### Problema
+
+O usuário relatou que o mundo não abria nem preenchendo o nome. O botão
+“Criar e salvar” gravava o mundo no `localStorage` e chamava `location.reload()`;
+no navegador/preview usado, essa navegação caía em uma página de erro
+(`chrome-error://chromebadwebdata/`).
+
+### Correção
+
+- `applyWorld(world, slot)` aplica um mundo em memória, sem recarregar:
+  regenera terreno (`paintWorld` com `river.fill(0)`), fortaleza e marcadores
+  (`placeCentralFeatures`), limpa `tileCache`, reinicia `realm` com
+  `defaultRealm`, gera rivais (`spawnAis`) e entra direto no mapa.
+- Nome do reino agora é opcional: vazio vira **Vale das Marés**. Só a semente é
+  validada (inteiro entre 0 e 4294967295).
+- “Criar e salvar”, carregar mundo da lista, carregar arquivo de save e
+  “Substituir e recomeçar” não recarregam mais a página.
+- Se o navegador bloquear o `localStorage`, o mundo continua jogável na sessão e
+  o painel avisa em vez de falhar.
+- `paintWorld` reutiliza os vetores de terreno e limpa os rios antigos, então
+  criar um mundo após outro não acumula rios.
+
+### Testes
+
+- Chrome real (CDP, 390×844, `file://`): criar sem nome (Lenda, 3 rivais),
+  criar com nome e semente fixa (Pacífico, 1 rival), semente inválida mantém o
+  formulário com aviso, abrir mundo salvo pela lista, recarregar e continuar.
+- Mesma semente gera terreno idêntico; semente diferente muda o mapa sem
+  resíduos da anterior.
+- Fundar acampamento, avançar ciclos e salvar/recarregar: sem erros no console.

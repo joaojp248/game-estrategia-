@@ -644,11 +644,15 @@ const W=720,H=480,N=W*H,atlas=document.createElement('canvas');atlas.width=W;atl
 const ink=atlas.getContext('2d'),screen=document.querySelector('canvas'),ctx=screen.getContext('2d'),label=document.querySelector('output');
 const legacyKey='coroa-vila-solo-02';let saveKey=legacyKey;try{saveKey=localStorage.getItem('coroa-slot')||legacyKey}catch{}
 let saved=null;try{saved=JSON.parse(localStorage.getItem(saveKey))}catch{}
-const seed=saved?.seed??crypto.getRandomValues(new Uint32Array(1))[0];let state=seed;
+function newSeed(){try{return crypto.getRandomValues(new Uint32Array(1))[0]}catch{return Math.floor(Math.random()*4294967296)}}
+let seed=saved?.seed??newSeed(),state=seed;
 function random(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296}
 const lattice=Float32Array.from({length:65536},random),height=new Float32Array(N),wet=new Float32Array(N),river=new Uint8Array(N);
 function noise(x,y){const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);const i=(a+b*257)&65535;return (1-v)*(lattice[i]*(1-u)+lattice[(i+1)&65535]*u)+v*(lattice[(i+257)&65535]*(1-u)+lattice[(i+258)&65535]*u)}
-const hills=[];for(let n=0;n<8;n++){const a=n*2.4+random();hills.push([W*(.5+.26*Math.cos(a)),H*(.5+.26*Math.sin(a)),85+random()*78,64+random()*52])}hills.push([W*.5,H*.49,135,96]);
+let bands,image;
+function paintWorld(){
+ state=seed;for(let i=0;i<lattice.length;i++)lattice[i]=random();river.fill(0);
+ const hills=[];for(let n=0;n<8;n++){const a=n*2.4+random();hills.push([W*(.5+.26*Math.cos(a)),H*(.5+.26*Math.sin(a)),85+random()*78,64+random()*52])}hills.push([W*.5,H*.49,135,96]);
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){let z=-2;const i=x+y*W,dx=45*(noise(x/65,y/65)-.5),dy=45*(noise(x/70+21,y/70)-.5);for(const [cx,cy,rx,ry] of hills)z=Math.max(z,1-((x+dx-cx)/rx)**2-((y+dy-cy)/ry)**2);height[i]=.42*z+.58*(noise(x/96,y/96)-.5)+.23*(noise(x/36,y/36)-.5)+.10*(noise(x/13,y/13)-.5)+.032*(noise(x/5,y/5)-.5);wet[i]=.7*noise(x/52+83,y/52)+.3*noise(x/16,y/16)}
 // Route streams through low passes toward the sea on a coarse drainage mesh.
 const step=4,cols=W/step,rows=H/step,parent=new Int32Array(cols*rows).fill(-1),buckets=Array.from({length:1700},()=>[]),sources=[];
@@ -656,10 +660,12 @@ function alt(k){return height[(k%cols)*step+Math.floor(k/cols)*step*W]}
 for(let k=0;k<parent.length;k++)if(alt(k)<=0){parent[k]=k;buckets[0].push(k)}else if(alt(k)>.24)sources.push(k);
 for(let level=0;level<buckets.length;level++){const q=buckets[level];while(q.length){const k=q.pop();for(const d of [-cols,cols,-1,1]){const j=k+d;if(j<0||j>=parent.length||Math.abs(j%cols-k%cols)>1||parent[j]!==-1)continue;parent[j]=k;buckets[Math.min(1699,Math.max(level+1,Math.floor(alt(j)*780)))].push(j)}}}
 const starts=[];for(let attempt=0;attempt<400&&starts.length<9&&sources.length;attempt++){let k=sources[Math.floor(random()*sources.length)],sx=k%cols,sy=Math.floor(k/cols);if(starts.some(([x,y])=>Math.hypot(x-sx,y-sy)<18))continue;starts.push([sx,sy]);let length=0;while(parent[k]>=0&&parent[k]!==k&&alt(k)>0){const j=parent[k],x=k%cols*step,y=Math.floor(k/cols)*step,nx=j%cols*step,ny=Math.floor(j/cols)*step;for(let t=0;t<=step;t++){const px=Math.round(x+(nx-x)*t/step),py=Math.round(y+(ny-y)*t/step);river[px+py*W]=1;if(length>4)river[px+1+py*W]=1}length++;k=j}}
-const image=ink.createImageData(W,H),bands=[[-.45,[38,82,116]],[-.20,[44,109,144]],[-.09,[60,143,165]],[-.025,[91,174,178]],[0,[152,206,194]],[.018,[230,214,154]],[.038,[200,196,127]],[.12,[157,182,103]],[.30,[127,165,89]],[.39,[129,155,98]],[.46,[140,145,122]],[.53,[151,151,140]],[.60,[178,179,167]],[Infinity,[226,231,216]]];
+image=ink.createImageData(W,H);bands=[[-.45,[38,82,116]],[-.20,[44,109,144]],[-.09,[60,143,165]],[-.025,[91,174,178]],[0,[152,206,194]],[.018,[230,214,154]],[.038,[200,196,127]],[.12,[157,182,103]],[.30,[127,165,89]],[.39,[129,155,98]],[.46,[140,145,122]],[.53,[151,151,140]],[.60,[178,179,167]],[Infinity,[226,231,216]]];
 for(let i=0;i<N;i++){const z=height[i],x=i%W,y=Math.floor(i/W);let c=bands.find(b=>z<b[0])[1];if(z>.04&&z<.39&&wet[i]>.54)c=[106,150,85];if(river[i]&&z>=0)c=[68,146,165];const relief=(height[Math.max(0,i-W-1)]-z)*(z>.38?1250:390);const light=Math.max(-37,Math.min(38,relief))+(noise(x/5,y/5)-.5)*9+(random()-.5)*7;for(let j=0;j<3;j++)image.data[4*i+j]=c[j]+light;image.data[4*i+3]=255}ink.putImageData(image,0,0);
 function rect(x,y,w,h,c){ink.fillStyle=c;ink.fillRect(x,y,w,h)}
 for(let y=8;y<H-3;y+=2)for(let x=4;x<W-4;x+=3){const px=x+Math.floor(random()*3),py=y+Math.floor(random()*2),i=px+py*W,z=height[i];if(z<.045||z>.42||river[i]||river[i-1])continue;const dense=Math.max(0,(wet[i]-.46)*1.45);if(random()>dense)continue;let tall=4+Math.floor(random()*4);rect(px-1,py,5,1,'#638454');rect(px,py-1,1,2,'#705e42');const pine=wet[i]>.64;for(let j=0;j<tall;j++){let w=pine?Math.min(3,Math.floor(j*.53)):Math.max(0,Math.round(2.7*Math.sin(Math.PI*(j+.6)/tall)));rect(px-w,py-tall+j,w*2+1,1,pine?'#365f4c':'#497347');if(w)rect(px-w,py-tall+j,w,1,pine?'#628758':'#80a45c')}}
+}
+paintWorld();
 // Fine terrain is sampled from elevation, not from the overview bitmap.
 const tileCache=new Map(),tileSpan=40,samples=5;
 function hash2(x,y){let n=Math.imul(x+seed,1597334677)^Math.imul(y,3812015801);n=Math.imul(n^(n>>>16),2246822519);return ((n^(n>>>13))>>>0)/4294967296}
@@ -773,17 +779,22 @@ let point=null,active=null,mode=sites.length?'':'camp',menu=false,note='',storag
 const markers=[],distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function dry(x,y){if(x<6||y<6||x>=W-6||y>=H-6)return false;for(let j=-4;j<=4;j++)for(let k=-5;k<=5;k++){const i=(y+j)*W+x+k;if(height[i]<.045||height[i]>.50||river[i])return false}return true}
 let fort=null;
-for(let radius=0;radius<W&&!fort;radius+=3){for(let a=0;a<6.28;a+=.16){const x=Math.round(W/2+radius*Math.cos(a)),y=Math.round(H/2+radius*Math.sin(a));if(dry(x,y)){fort={x,y};break}}}
-for(let i=0;i<3500&&markers.length<75;i++){
- const x=Math.floor(random()*W),y=Math.floor(random()*H),p={x,y};if(!dry(x,y)||distance(p,fort)<22||markers.some(m=>distance(m,p)<26))continue;
- const type=['rocha','trigo-silvestre','veio-de-ouro','veio-de-ferro'][markers.length%4];markers.push({x,y,type})
+function placeCentralFeatures(){
+ fort=null;
+ for(let radius=0;radius<W&&!fort;radius+=3){for(let a=0;a<6.28;a+=.16){const x=Math.round(W/2+radius*Math.cos(a)),y=Math.round(H/2+radius*Math.sin(a));if(dry(x,y)){fort={x,y};break}}}
+ markers.length=0;
+ for(let i=0;i<3500&&markers.length<75;i++){
+  const x=Math.floor(random()*W),y=Math.floor(random()*H),p={x,y};if(!dry(x,y)||distance(p,fort)<22||markers.some(m=>distance(m,p)<26))continue;
+  const type=['rocha','trigo-silvestre','veio-de-ouro','veio-de-ferro'][markers.length%4];markers.push({x,y,type})
+ }
 }
+placeCentralFeatures();
 function bonus(p,type){
  if(type==='gold'||type==='iron')return false;
  if(type==='wood')return wet[p.y*W+p.x]>.48;
  return markers.some(m=>m.type===(type==='rock'?'rocha':'trigo-silvestre')&&distance(m,p)<44)
 }
-function save(){try{localStorage.setItem(saveKey,JSON.stringify({name:saved?.name||"Primeiro reino",seed,difficulty:realm.difficulty,sites,goods,families,ticks,paused,realm}))}catch{storageWarning='O navegador bloqueou o salvamento.'}}
+function save(){try{localStorage.setItem(saveKey,JSON.stringify({name:saved?.name||"Primeiro reino",seed,difficulty:realm.difficulty,sites,goods,families,ticks,paused,realm}));storageWarning=''}catch{storageWarning='O navegador bloqueou o salvamento; o jogo continua nesta sessão.'}}
 function free(){return families-sites.reduce((n,b)=>n+b.workers,0)}
 function beds(){return 3+(medal('home')?1:0)+(medal('people')?2:0)+sites.reduce((n,b)=>n+(b.type==='house'?level(b)+1:b.type==='castle'?3+level(b):b.type==='camp'?level(b)-1:0),0)}
 const radius={camp:108,outpost:72};
@@ -1041,7 +1052,7 @@ const defs={
 };
 Object.assign(kinds,defs);
 goods.iron??=0;goods.gold??=0;
-const realm=Object.assign({learned:[],research:null,training:null,spears:0,bows:0,crowned:false},saved?.realm);
+let realm=Object.assign({learned:[],research:null,training:null,spears:0,bows:0,crowned:false},saved?.realm);
 realm.medals??=[];realm.battle??=null;realm.taxRate??=0;realm.taxGold??=0;realm.taxFull??=false;realm.taxCount??=0;realm.taxReady??=0;
 // Four seasons drive farm yields and winter hunger.
 const seasons=[['Primavera','🌱'],['Verão','☀️'],['Outono','🍂'],['Inverno','❄️']];
@@ -1078,15 +1089,18 @@ function findAiSpot(list){
  if(!best){const a=list.length*2.1+1.1;best={x:Math.round(Math.max(24,Math.min(W-24,fort.x+Math.cos(a)*190))),y:Math.round(Math.max(24,Math.min(H-24,fort.y+Math.sin(a)*150)))}}
  return best
 }
-if(!realm.ais.length){
- const D=DIFFICULTIES[realm.difficulty];
- for(let i=0;i<D.ais;i++){
-  const spot=findAiSpot(realm.ais);
-  realm.ais.push({id:i,name:AI_ROSTER[i].name,color:AI_ROSTER[i].color,x:spot.x,y:spot.y,stage:0,
-   troops:Math.round((44+i*10)*D.power),relation:60,stance:'neutral',truce:0,
-   nextGrow:ticks+Math.round(150/D.growth),nextDrift:ticks+80,nextRaid:ticks+999,nextGift:ticks+999,log:''})
+function spawnAis(){
+ if(!realm.ais.length){
+  const D=DIFFICULTIES[realm.difficulty];
+  for(let i=0;i<D.ais;i++){
+   const spot=findAiSpot(realm.ais);
+   realm.ais.push({id:i,name:AI_ROSTER[i].name,color:AI_ROSTER[i].color,x:spot.x,y:spot.y,stage:0,
+    troops:Math.round((44+i*10)*D.power),relation:60,stance:'neutral',truce:0,
+    nextGrow:ticks+Math.round(150/D.growth),nextDrift:ticks+80,nextRaid:ticks+999,nextGift:ticks+999,log:''})
+  }
  }
 }
+spawnAis();
 for(const ai of realm.ais){ai.stance??='neutral';ai.relation??=60;ai.troops??=44;ai.stage??=0;ai.nextGrow??=ticks+150;ai.nextDrift??=ticks+80;ai.nextRaid??=ticks+999;ai.nextGift??=ticks+999}
 function winter(){return realm.season===3}
 function seasonFarmBonus(){return [0,1,2,0][realm.season]||0}
@@ -1525,7 +1539,14 @@ function openHome(){inMenu=true;el('welcome').hidden=false;
 el('play').onclick=()=>{sfx('click');inMenu=false;el('welcome').hidden=true;refresh()};
 el('mainMenu').onclick=()=>{if(sites.length)save();openHome()};
 el('settings').onclick=()=>menuPage('prefs');el('guide').onclick=()=>menuPage('help');
-el('newRealm').onclick=()=>menuPage('restart');el('erase').onclick=()=>{try{localStorage.removeItem(saveKey);location.reload()}catch{el('erase').textContent='O navegador bloqueou o reinício'}};
+el('newRealm').onclick=()=>menuPage('restart');
+el('erase').onclick=()=>{
+ try{localStorage.removeItem(saveKey);localStorage.removeItem('coroa-slot')}catch{}
+ saved=null;sites.length=0;goods.wood=27;goods.rock=0;goods.food=12;goods.iron=0;goods.gold=0;
+ families=3;ticks=0;paused=false;point=null;active=null;activeAi=null;mode='camp';menu=false;note='';
+ wanted='';atFort=false;tab='Vila';overview=false;previousView=undefined;storageWarning='';
+ realm=defaultRealm('normal');inMenu=true;el('welcome').hidden=false;worldScreen('createWorld')
+};
 for(const id of ['backPrefs','backHelp','backRestart'])el(id).onclick=openHome;
 el('rich').onchange=keepPrefs;el('large').onchange=keepPrefs;
 const MAX_LEVEL=5;
@@ -1644,14 +1665,76 @@ function showWorlds(){
  const body=document.createElement('span');body.className='wsBody';const nm=document.createElement('b');nm.textContent=w.name||'Reino anterior';const nf=w.families??3;const started=Array.isArray(w.sites)&&w.sites.length>0;const meta=document.createElement('small');const dn=DIFFICULTIES[w.difficulty||w.realm?.difficulty]?.name||DIFFICULTIES.normal.name;meta.textContent=(started?nf+' '+(nf===1?'família':'famílias')+' · ':'Novo mundo · ')+dn+' · semente '+w.seed;body.append(nm,meta);
  const go=document.createElement('span');go.className='wsGo';go.innerHTML=window.uiIcon?window.uiIcon('play','ic wsGo'):'';
  btn.append(art,body,go);
- btn.onclick=()=>{if(key===saveKey){openHome();el('play').click();return}localStorage.setItem('coroa-slot',key);location.reload()};root.append(btn)}
+ btn.onclick=()=>openSavedWorld(key);root.append(btn)}
  if(!any)root.textContent='Seus mundos salvos aparecerão aqui.'
+}
+function defaultRealm(difficulty){
+ return {learned:[],research:null,training:null,spears:0,bows:0,cavalry:0,crowned:false,
+  medals:[],battle:null,taxRate:0,taxGold:0,taxFull:false,taxCount:0,taxReady:0,
+  season:0,seasonTick:0,approval:60,starving:false,nearFull:false,
+  difficulty:difficulty||'normal',ais:[],aiBattle:null,stage:0,stageVersion:3,
+  reserves:{},voyages:[],campTimber:28,devSpeed:false,devInfinite:false}
+}
+function openSavedWorld(key){
+ let w;try{w=JSON.parse(localStorage.getItem(key))}catch{}
+ if(!w||!Number.isInteger(w.seed)){el('worldMsg').textContent='Não foi possível abrir este mundo.';return}
+ try{applyWorld(w,key)}catch(e){console.error(e);el('worldMsg').textContent='Não foi possível abrir este mundo.'}
+}
+function applyWorld(world,slot){
+ const w=world&&typeof world==='object'?world:{};
+ const diff=DIFFICULTIES[w.difficulty]?w.difficulty:DIFFICULTIES[w.realm?.difficulty]?w.realm.difficulty:'normal';
+ seed=Number.isInteger(w.seed)&&w.seed>=0&&w.seed<=4294967295?w.seed:newSeed();
+ saved={name:String(w.name||'').trim().slice(0,32)||'Vale das Marés',seed,difficulty:diff};
+ sites.length=0;
+ if(Array.isArray(w.sites))for(const b of w.sites)if(b&&typeof b==='object')sites.push(b);
+ const g=w.goods&&typeof w.goods==='object'?w.goods:null;
+ if(g){for(const k of ['wood','rock','food','iron','gold'])goods[k]=Number(g[k])||0}
+ else{goods.wood=27;goods.rock=0;goods.food=12;goods.iron=0;goods.gold=0}
+ families=Number.isFinite(w.families)?Math.max(1,Math.floor(w.families)):3;
+ ticks=Number.isFinite(w.ticks)?Math.max(0,Math.floor(w.ticks)):0;
+ paused=!!w.paused;
+ point=null;active=null;activeAi=null;mode=sites.length?'':'camp';menu=false;note='';wanted='';atFort=false;tab='Vila';
+ overview=false;previousView=undefined;storageWarning='';
+ realm=defaultRealm(diff);
+ if(w.realm&&typeof w.realm==='object')Object.assign(realm,w.realm);
+ realm.difficulty=diff;
+ realm.learned=Array.isArray(realm.learned)?realm.learned:[];
+ realm.medals=Array.isArray(realm.medals)?realm.medals:[];
+ realm.ais=Array.isArray(realm.ais)?realm.ais:[];
+ realm.reserves=realm.reserves&&typeof realm.reserves==='object'?realm.reserves:{};
+ realm.voyages=Array.isArray(realm.voyages)?realm.voyages:[];
+ realm.campTimber??=28;realm.aiBattle=null;
+ if(!realm.stageVersion||realm.stageVersion<3){
+  if(realm.stage==null)realm.stage=has('castle')?5:(has('lab')||has('barracks')||has('market'))?2:0;
+  else if(realm.stageVersion<2&&realm.stage<=2)realm.stage=[0,2,5][realm.stage]??0;
+  realm.stage=Number(realm.stage)||0;realm.stageVersion=3;
+ }
+ if(realm.crowned){realm.stage=Math.max(realm.stage,7);realm.battle=null}
+ realm.stage=Math.max(0,Math.min(stages.length-1,Number(realm.stage)||0));
+ paintWorld();placeCentralFeatures();tileCache.clear();spawnAis();
+ for(const ai of realm.ais){ai.stance??='neutral';ai.relation??=60;ai.troops??=44;ai.stage??=0;ai.nextGrow??=ticks+150;ai.nextDrift??=ticks+80;ai.nextRaid??=ticks+999;ai.nextGift??=ticks+999}
+ territoryBtn.setAttribute('aria-pressed','false');
+ if(sites.length){zoom=2.25;cx=sites[0].x;cy=sites[0].y}
+ else{zoom=1;cx=fort?fort.x:W/2;cy=fort?fort.y:H/2}
+ for(const d of document.querySelectorAll('dialog[open]')){try{d.close()}catch{}}
+ saveKey=slot||('coroa-mundo-'+Date.now()+'-'+newSeed());
+ try{localStorage.setItem('coroa-slot',saveKey);localStorage.setItem(saveKey,JSON.stringify(saved))}catch{storageWarning='O navegador bloqueou o salvamento; o mundo continua nesta sessão.'}
+ inMenu=false;el('welcome').hidden=true;
+ if(typeof syncDev==='function')syncDev();
+ save();refresh();schedule();
+ toast(sites.length?'Mundo carregado: '+saved.name:'Mundo criado: '+saved.name+'. Toque numa clareira para começar.');
+ sfx('click')
 }
 el('newRealm').hidden=false;el('newRealm').onclick=()=>worldScreen('createWorld');
 el('worldLibrary').onclick=()=>{try{showWorlds()}catch{menuPage('worlds');el('worldMsg').textContent='O navegador bloqueou o acesso aos mundos salvos.'}};
-el('makeWorld').onclick=()=>{const name=el('worldName').value.trim(),input=el('worldSeed').value.trim();
- if(!name||input&&!/^\d{1,10}$/.test(input)||input&&Number(input)>4294967295){el('worldMsg').textContent='Dê um nome ao mundo e use uma semente inteira entre 0 e 4294967295, ou deixe-a vazia.';return}
- try{if(sites.length)save();const diff=document.querySelector('input[name=difficulty]:checked')?.value||'normal';const key='coroa-mundo-'+Date.now()+'-'+crypto.getRandomValues(new Uint32Array(1))[0];localStorage.setItem(key,JSON.stringify({name,seed:input?Number(input):crypto.getRandomValues(new Uint32Array(1))[0],difficulty:DIFFICULTIES[diff]?diff:'normal'}));localStorage.setItem('coroa-slot',key);location.reload()}catch{el('worldMsg').textContent='Não foi possível salvar o mundo neste navegador.'}};
+el('makeWorld').onclick=()=>{
+ const input=el('worldSeed').value.trim();
+ if(input&&(!/^\d{1,10}$/.test(input)||Number(input)>4294967295)){el('worldMsg').textContent='Use uma semente inteira entre 0 e 4294967295, ou deixe-a vazia.';return}
+ const name=el('worldName').value.trim().slice(0,32)||'Vale das Marés';
+ const diff=document.querySelector('input[name=difficulty]:checked')?.value||'normal';
+ try{if(sites.length)save();applyWorld({name,seed:input?Number(input):newSeed(),difficulty:DIFFICULTIES[diff]?diff:'normal'})}
+ catch(e){console.error(e);el('worldMsg').textContent='Não foi possível criar o mundo neste navegador. Tente novamente.'}
+};
 el('backWorlds').onclick=openHome;
 el('saveFile').onclick=()=>{
  if(!sites.length){el('worldMsg').textContent='Ainda não há reino para exportar.';return}
@@ -1665,8 +1748,8 @@ el('saveFile').onclick=()=>{
 el('loadFileBtn').onclick=()=>el('loadFile').click();
 el('loadFile').onchange=()=>{const f=el('loadFile').files[0];if(!f)return;const rd=new FileReader();
  rd.onload=()=>{try{const w=JSON.parse(String(rd.result));if(!w||!Number.isInteger(w.seed)||!Array.isArray(w.sites))throw new Error('invalid');
-  const key='coroa-mundo-'+Date.now();localStorage.setItem(key,JSON.stringify(w));localStorage.setItem('coroa-slot',key);location.reload()}
-  catch{el('worldMsg').textContent='Arquivo de save inválido.'}};rd.readAsText(f)};
+  applyWorld(w)}
+  catch(e){console.error(e);el('worldMsg').textContent='Arquivo de save inválido.'}};rd.readAsText(f)};
 
 
 defs.store=kinds.store=['Armazém','Produção/armazem',16,'Aumenta o limite individual de madeira, pedra, ferro e ouro.'];

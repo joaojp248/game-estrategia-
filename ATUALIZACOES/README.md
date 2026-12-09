@@ -15,6 +15,7 @@ acompanhar a evolução do jogo sem precisar ler o histórico inteiro do Git.
 | Data e hora (UTC−3) | Autor | Resumo | Commit | Registro |
 |---|---|---|---|---|
 | 09/12/2026 · 11:15 | OpenCode (DeepSeek V4.1 Flash Free) | Rivais com dificuldade, diplomacia, batalha de tropas, cavalaria e menu interno | `f7be46b` | [Abrir](2026-12-09-1115-rivais-batalha-diplomacia.md) |
+| 09/12/2026 · 11:45 | OpenCode (SubQ Savant 1.4) | Criação do mundo sem recarregar a página; nome opcional | a registrar | [Abrir](2026-12-09-1145-criacao-do-mundo.md) |
 
 ## Linha do tempo anterior
 
