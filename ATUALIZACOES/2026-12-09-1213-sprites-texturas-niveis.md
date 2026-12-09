@@ -1,8 +1,8 @@
-# Sprites com textura, castelo evolutivo e enfeites de nível
+# Sprites com textura, castelo evolutivo e progressão balanceada
 
 - **Data e hora:** 09/12/2026 · 12:13 (UTC−3)
 - **Autor:** OpenCode · SubQ Savant 1.4
-- **Tarefa:** sprites e texturas dos níveis 4–5 (linha nova no quadro; `TAREFAS.md` ainda não atualizado)
+- **Tarefa:** sprites e texturas dos níveis 4–5 + balanceamento das fases (linha nova no quadro; `TAREFAS.md` ainda não atualizado)
 - **Branch/PR:** `tarefa/ui-sprites-niveis-45`
 - **Tipo:** interface
 - **Situação:** em revisão
@@ -22,6 +22,13 @@ O resultado é um visual menos chapado, mais próximo do acabamento das casas,
 sem alterar o desenho original. O processo é feito por sprite e guardado em
 cache, sem custo a cada quadro.
 
+### Acampamento e laboratório
+
+- Antes, acampamento e laboratório ignoravam os sprites de nível do atlas e
+  usavam só o desenho procedural. Agora usam `camp2`/`camp3` e `lab2`/`lab3`,
+  com a mesma textura, tochas e anel dos outros prédios.
+- Casas continuam com o desenho próprio por causa dos quintais.
+
 ### Castelo do reino
 
 - Níveis 2–5 ganham torres laterais de pedra com ameias.
@@ -35,6 +42,19 @@ cache, sem custo a cada quadro.
   com brilho suave.
 - Nível 5 ganha um anel dourado tracejado no piso, além das bandeiras que já
   existiam.
+
+### Progressão das fases
+
+- As metas ficaram mais leves: menos pesquisas e famílias exigidas por fase
+  (ex.: fase 1: 5 famílias + 1 pesquisa + celeiro, em vez de 6 + 2 + celeiro + mercado).
+- A dificuldade do mundo agora também pesa na progressão:
+  - **Pacífico:** −1 família, −1 pesquisa e custo ×0,8;
+  - **Senhor da guerra:** metas base;
+  - **Conquistador:** +1 família e custo ×1,15;
+  - **Lenda:** +1 família e custo ×1,3.
+- Os textos das dificuldades na criação do mundo mencionam as metas.
+- Observação de coordenação: outro chat pode estar revisando progressão;
+  este ajuste está registrado aqui para revisão em vez de refazer.
 
 ## Onde mudou
 
