@@ -41,6 +41,10 @@
   madeira e brilho interno (nível 3+) e tochas.
 - O ramo de `drawVillage` chama `castleTowers` antes do sprite e `castleWard`
   depois, mantendo o castelo integrado ao desenho.
+- Depois do primeiro teste visual, as proporções foram reduzidas: `th` e `tw`
+  menores, torres mais próximas (±`S*.33`), torre central mais baixa
+  (`S*(.34+.035)`) e muralha com `wh = S*.09`. O castelo também passou a crescer
+  menos por nível (`28 + (n-1)*3` em vez de `30 + (n-1)*4`).
 
 ### Níveis 4 e 5
 

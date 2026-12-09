@@ -35,10 +35,13 @@ cache, sem custo a cada quadro.
   - **Nível 2:** torres laterais de pedra com telhado e muralha frontal com
     ameias, portão em arco e tochas.
   - **Nível 3:** telhados vermelhos, bandeiras tremulando e luz no portão.
-  - **Nível 4:** torre central alta acima do castelo, faixas douradas e janelas
+  - **Nível 4:** torre central acima do castelo, faixas douradas e janelas
     acesas nas torres.
   - **Nível 5:** cúpula dourada, coroa no topo, halo radiante e bandeiras
     douradas.
+- Depois do primeiro teste, o conjunto foi reduzido: torres mais baixas e
+  próximas, torre central menor e muralha mais baixa, e o próprio castelo
+  cresce menos por nível (28 + 3 por nível), para não ficar grande demais.
 - As bandeiras tremulam com o tempo do jogo (sem custo extra de quadro).
 - Desenho em duas camadas: torres atrás do sprite e muralha/portão à frente.
 
