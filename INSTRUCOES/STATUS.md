@@ -26,7 +26,14 @@ Atualizado em 09/12/2026.
   dificuldade muda produção, fome, aprovação inicial, famílias iniciais e
   recursos iniciais (Pacífico é farto; Lenda é escasso).
 - **Menu renovado:** brilho dourado, animação escalonada dos botões, reflexo no
-  botão principal e medalhão nos ícones dos atalhos.
+  botão principal e, no desktop, o menu dentro de uma moldura de celular em
+  retrato.
+- **Ícones de jogo de celular:** símbolos coloridos e preenchidos, com medalhão
+  circular no HUD e na navegação.
+- **HUD compacto no celular:** chips e botões menores e painel inferior de até
+  36% da tela, deixando mais mapa visível.
+- **Zoom inicial proporcional ao mapa:** mapas Pequenos não abrem mais no zoom
+  exagerado.
 - **Rivais:** até três casas inimigas por mapa, com capitais desenhadas, estágio,
   poder e relação; a dificuldade do mundo define 1–3 rivais e a agressividade
   (Pacífico, Senhor da guerra, Conquistador e Lenda).

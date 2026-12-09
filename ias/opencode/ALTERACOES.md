@@ -224,3 +224,46 @@ no navegador/preview usado, essa navegação caía em uma página de erro
 - Limitação do ambiente: a origem `oc-preview://` do navegador embutido limpa o
   `localStorage` a cada recarga, então a persistência entre recargas foi
   conferida pelo fluxo salvar→carregar na mesma sessão.
+
+## 09/12/2026 · 13:21 · Ícones de jogo de celular, menu em moldura e HUD compacto
+
+**Autor:** OpenCode · SubQ Savant 1.4 Free · branch `feat/menu-criacao-mundo`
+
+### Ícones
+
+- Os 38 símbolos do sprite em `ui.js` foram redesenhados com formas preenchidas
+  e cores (paleta dourada/medieval), mantendo os mesmos ids `i-*` para não
+  quebrar nenhum `use`.
+- `ui.css` aplica medalhão circular (gradiente radial escuro, borda e brilho
+  interno) aos ícones dos chips, com tom por recurso, e à navegação.
+
+### Moldura de telefone
+
+- Em `@media(min-width:621px)`, `#welcome article` vira a tela de um telefone:
+  400 px de largura, até 820 px de altura, borda de 11 px, raio de 46 px,
+  alto-falante e indicador desenhados em camadas de `background-image`.
+- Tipografia do menu ajustada para a largura de telefone (título, botões,
+  cartões e formulários).
+
+### HUD
+
+- `@media(max-width:620px)`: chips (22 px), ícones (10 px em medalhão), botões de
+  navegação e cabeçalho reduzidos; painel limitado a 36 dvh; nome da estação
+  oculto no chip.
+
+### Mapa pequeno
+
+- `homeZoom()` = `min(2.25, 2.25*sqrt(W*H/(720*480)))`, aplicado em `place()`,
+  `applyWorld()` e na abertura inicial. Pequeno → 1.5; Médio/Grande → 2.25.
+
+### Testes
+
+- `node build.js` e validação dos dois scripts inline: OK.
+- Navegador embutido com iframes de 390×844 e 360×640:
+  - nenhum `use` aponta para símbolo inexistente (40 símbolos, 15 referências);
+  - HUD com vila fundada: cabeçalho de 98 px (390 px de largura), mapa visível
+    ~52% da tela (390×844) e ~46% (360×640);
+  - mundo Pequeno: `W=480`, `H=320`, `homeZoom=1.5`, `zoom=1.5` ao fundar;
+  - chips com medalhão circular e gradiente por recurso aplicados;
+  - desktop 800×582: moldura 394×534 centralizada, sem overflow horizontal;
+  - criação de mundo e seletores funcionando dentro da moldura.
