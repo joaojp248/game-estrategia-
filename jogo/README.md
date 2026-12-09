@@ -34,12 +34,12 @@ zoom flutuante e um menu ilustrado com o castelo ao entardecer.
 - **Previsão de refeições** no HUD, com aviso de fome e celeiro cheio.
 - **Save automático** neste navegador + **exportar/importar save em arquivo**
   (Carregar mundo → Baixar save / Carregar arquivo).
-- Vários mundos salvos, sementes de mapa e opção de texto ampliado.
+- Vários mundos salvos, sementes de mapa, tamanho do mapa (Pequeno, Médio ou Grande) e opção de texto ampliado.
 - **Limites por estágio**: cada tipo de construção tem um máximo que cresce a cada fase (ex.: 1 fazenda no Povoado, 2 na Aldeia, 3 no Burgo…). Construções antigas nunca são apagadas.
 - **Pesquisa obrigatória**: quase todos os prédios pedem uma tecnologia do laboratório antes de serem erguidos.
 - **Níveis 1–5** em todas as construções, com custos crescentes e efeitos melhores por nível; lote, vagas, armazenamento e produção acompanham o nível.
 - **Reta final**: 9 fases, invasão do castelo central com força e Engenharia de cerco, coroação e coleta periódica de impostos (ouro e comida) para chegar ao Império.
-- **Rivais e dificuldade**: ao criar o mundo, escolha Pacífico, Senhor da guerra, Conquistador ou Lenda. Cada mapa recebe de 1 a 3 casas rivais, com capital no mapa, crescimento, saques e relação própria.
+- **Rivais e dificuldade**: ao criar o mundo, escolha Pacífico, Senhor da guerra, Conquistador ou Lenda. Cada mapa recebe de 1 a 3 casas rivais, com capital no mapa, crescimento, saques e relação própria. A dificuldade também muda a produção, o consumo de comida, a aprovação inicial, as famílias e os recursos iniciais do reino.
 - **Diplomacia**: presente, trégua, aliança, apoio militar, declaração de guerra, rompimento de trégua e traição.
 - **Batalha de tropas**: rodadas com assalto de lanceiros, chuva de flechas ou cavalaria pelos flancos; baixas dos dois lados, saque na vitória e relatório final.
 - **Cavalaria**: pesquisada com “Sela e esporas”, treinada no quartel e usada para flanquear.

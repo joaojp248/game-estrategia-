@@ -175,3 +175,52 @@ no navegador/preview usado, essa navegação caía em uma página de erro
 - Mesma semente gera terreno idêntico; semente diferente muda o mapa sem
   resíduos da anterior.
 - Fundar acampamento, avançar ciclos e salvar/recarregar: sem erros no console.
+
+## 09/12/2026 · 12:35 · Menu e criação de mundo (tamanho de mapa, dificuldade ampliada)
+
+**Autor:** OpenCode · SubQ Savant 1.4 Free · branch `feat/menu-criacao-mundo`
+
+### Tamanho do mapa
+
+- `W`, `H`, `N`, `height`, `wet`, `river`, `seaW` e `seaH` passaram de constantes a
+  variáveis reatribuíveis; `resizeWorld(key)` redimensiona o atlas, realoca o
+  terreno e limpa o `tileCache`.
+- `MAP_SIZES`: `pequeno` 480×320, `medio` 720×480 (padrão) e `grande` 960×640.
+- O tamanho (`mapSize`) entra no save, na exportação de arquivo e em
+  `saved`/`applyWorld`; no boot, `saved?.mapSize` define W/H antes do terreno ser
+  gerado. Saves antigos sem o campo continuam no tamanho Médio.
+
+### Dificuldade
+
+- `DIFFICULTIES` ganhou `gather` (multiplicador de produção), `hunger` (comida
+  extra por refeição), `approval` (aprovação inicial), `families` (famílias
+  iniciais) e `start` (madeira/comida/ouro iniciais), além dos campos de rivais.
+- `rations()` centraliza o consumo de comida e é usada em `advance()`,
+  `statusReadout()` e no HUD (`ui.js`).
+- `gainFor()` aplica `aiDiff().gather` com arredondamento mínimo de 1.
+- `defaultRealm(dificuldade)` usa a aprovação inicial da dificuldade;
+  `applyWorld` usa os recursos e famílias iniciais quando o mundo é novo.
+- `diffHint(D)` + `syncPickers()` preenchem o resumo das opções no seletor.
+
+### Menu (ui.css)
+
+- Correção/reforço visual do cartão do menu (brilho radial, moldura interna,
+  sombra profunda), animação escalonada dos botões, reflexo no botão principal e
+  medalhão nos ícones dos atalhos.
+- Estados de seleção (`:has(input:checked)`) e miniaturas de mapa no seletor de
+  tamanho.
+
+### Testes
+
+- `node build.js` e validação de sintaxe dos dois scripts inline: OK.
+- Navegador embutido (800×582): menu e formulário sem overflow horizontal;
+  criação Grande/Lenda → `W` 960, `H` 640, 3 rivais, aprovação 42, 2 famílias,
+  15 madeira / 5 comida; criação Pequeno/Pacífico → 480×320, 1 rival, aprovação
+  70, 4 famílias, 38 madeira / 20 comida / 10 ouro.
+- Reabrir o mundo Grande pela biblioteca volta a 960×640 com a dificuldade salva.
+- Fundação do acampamento + 40 ciclos em Lenda: sem erros no console.
+- Produção de fazenda nível 1: 3 (Pacífico), 2 (Normal), 2 (Conquistador),
+  1 (Lenda); refeições: 2, 3, 4 e 5.
+- Limitação do ambiente: a origem `oc-preview://` do navegador embutido limpa o
+  `localStorage` a cada recarga, então a persistência entre recargas foi
+  conferida pelo fluxo salvar→carregar na mesma sessão.

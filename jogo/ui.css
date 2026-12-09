@@ -364,3 +364,34 @@ body.ui2{background:#0b1712;color:var(--ink);font-family:var(--serif);-webkit-ta
 #devBox input[type=checkbox]{width:18px;height:18px;accent-color:#d9b66a;flex:none;margin:0}
 #devClose{width:100%;background:transparent;border-color:#ffffff22;color:#bdb49d}
 @media(max-width:420px){#devBox .devGrid{grid-template-columns:1fr}}
+/* ---- acabamento do menu principal ---- */
+.ui2 #welcome article{background-image:radial-gradient(130px 130px at 8% 0%,#e8c47c1c,transparent 72%),radial-gradient(170px 170px at 100% 100%,#e8c47c12,transparent 72%),linear-gradient(165deg,#0c1b14e0,#0a1711c2 55%,#12271bb8);box-shadow:0 30px 80px #000a,inset 0 1px 0 #ffffff14,inset 0 0 0 1px #c9a35e17,inset 0 0 70px #04120a4d}
+@keyframes menuIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.ui2 #welcome #home .menu>*{animation:menuIn .55s cubic-bezier(.2,.8,.2,1) both}
+.ui2 #welcome #home .menu>*:nth-child(1){animation-delay:.08s}
+.ui2 #welcome #home .menu .menuGrid>*{animation:menuIn .5s cubic-bezier(.2,.8,.2,1) both}
+.ui2 #welcome #home .menu .menuGrid>*:nth-child(1){animation-delay:.16s}
+.ui2 #welcome #home .menu .menuGrid>*:nth-child(2){animation-delay:.22s}
+.ui2 #welcome #home .menu .menuGrid>*:nth-child(3){animation-delay:.28s}
+.ui2 #welcome #home .menu .menuGrid>*:nth-child(4){animation-delay:.34s}
+.ui2 #welcome #play.primary{overflow:hidden}
+.ui2 #welcome #play.primary::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-30%;width:34%;background:linear-gradient(100deg,transparent,#ffffff5e,transparent);transform:rotate(14deg);opacity:0;transition:left .55s ease,opacity .3s;pointer-events:none}
+.ui2 #welcome #play.primary:hover::after{left:118%;opacity:1}
+.ui2 #welcome #home .menuCard{position:relative;overflow:hidden}
+.ui2 #welcome #home .menuCard .ic{width:18px;height:18px;padding:7px;border-radius:10px;background:linear-gradient(160deg,#e8c47c1f,#e8c47c08);border:1px solid #c9a35e2e;box-sizing:content-box;color:#e6c98c;transition:.16s}
+.ui2 #welcome #home .menuCard:hover .ic{border-color:#e8c47c66;color:#ffe3a6;background:linear-gradient(160deg,#e8c47c33,#e8c47c10)}
+
+/* ---- seletores da criacao do mundo (dificuldade e tamanho) ---- */
+.ui2 #welcome fieldset.sizePick{margin:0 0 12px;padding:10px 11px 7px;border:1px solid #c9a35e35;border-radius:12px;background:#0d1d15}
+.ui2 #welcome .sizePick legend{padding:0 6px;color:#d8b878;font:700 11px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase}
+.ui2 #welcome label.diffOpt{transition:background .15s,box-shadow .15s}
+.ui2 #welcome label.diffOpt:has(input:checked){background:linear-gradient(90deg,#e8c47c1c,#e8c47c06);box-shadow:inset 0 0 0 1px #c9a35e4a}
+.ui2 #welcome label.diffOpt:has(input:checked) b{color:#ffe2a6}
+.ui2 #welcome label.sizeOpt span{flex:1}
+.mapThumb{width:44px;height:31px;flex:none;display:grid;place-items:center;border-radius:7px;background:#0a1712;border:1px solid #ffffff12;transition:.15s}
+.mapThumb::before{content:"";display:block;border:1px solid #c9a35e7d;border-radius:3px;background:radial-gradient(circle at 62% 38%,#3f6b4e,#152b20);box-shadow:inset 0 0 0 1px #0007}
+.mapThumb[data-size=pequeno]::before{width:16px;height:11px}
+.mapThumb[data-size=medio]::before{width:24px;height:16px}
+.mapThumb[data-size=grande]::before{width:32px;height:21px}
+.ui2 #welcome label.sizeOpt:has(input:checked) .mapThumb{border-color:#e8c47c66;background:#102218}
+.ui2 #welcome label.sizeOpt:has(input:checked) .mapThumb::before{border-color:#f0d79b}

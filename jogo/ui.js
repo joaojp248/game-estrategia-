@@ -83,7 +83,7 @@ window.renderHUD=function(){
     const cap=capacity(k),pct=Math.min(100,goods[k]/Math.max(1,cap)*100);
     return `<span class="chip res ${k} hasbar${goods[k]>=cap?' full':''}" title="${resourceName[k]}: ${goods[k]} de ${cap}">${svg(map[k])}<b>${goods[k]}</b><small>/${cap}</small><i class="bar" style="--p:${pct}%"></i></span>`;
   }).join('');
-  const eat=Math.max(1,(families-bestLevel('barn'))+(winter()?Math.ceil(families/2):0));
+  const eat=Math.max(1,rations());
   const meals=Math.floor(goods.food/eat);
   const ap=Math.round(realm.approval),apCls=ap>=60?'good':ap>=30?'warn':'bad';
   const seasonIcon=['leaf','sun','wheat','snow'][realm.season];
@@ -192,6 +192,12 @@ if(welcome){
         <label class="diffOpt"><input type="radio" name="difficulty" value="normal" checked><span><b>Senhor da guerra</b><small>2 rivais · metas equilibradas</small></span></label>
         <label class="diffOpt"><input type="radio" name="difficulty" value="dificil"><span><b>Conquistador</b><small>3 rivais agressivos · metas maiores</small></span></label>
         <label class="diffOpt"><input type="radio" name="difficulty" value="lendario"><span><b>Lenda</b><small>3 rivais ferozes · metas duras</small></span></label>
+      </fieldset>
+      <fieldset class="diffPick sizePick" id="sizePick">
+        <legend>Tamanho do mapa</legend>
+        <label class="diffOpt sizeOpt"><input type="radio" name="mapSize" value="pequeno"><span><b>Pequeno</b><small>Partidas rápidas</small></span><i class="mapThumb" data-size="pequeno" aria-hidden="true"></i></label>
+        <label class="diffOpt sizeOpt"><input type="radio" name="mapSize" value="medio" checked><span><b>Médio</b><small>O vale clássico</small></span><i class="mapThumb" data-size="medio" aria-hidden="true"></i></label>
+        <label class="diffOpt sizeOpt"><input type="radio" name="mapSize" value="grande"><span><b>Grande</b><small>Exploração longa</small></span><i class="mapThumb" data-size="grande" aria-hidden="true"></i></label>
       </fieldset>
       <button id="makeWorld" class="primary">Criar e salvar</button>
     </div>
