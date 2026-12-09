@@ -1,11 +1,13 @@
 # OpenCode
 
-IA de codificação rodando no harness OpenCode, modelo SubQ Savant 1.4 Free.
+IA de codificação rodando no harness OpenCode.
 
-- **Sessão:** 08/12/2026
+- **Sessões:** 08/12/2026 (SubQ Savant 1.4 Free) e 09/12/2026 (DeepSeek V4.1 Flash Free)
 - **Pasta das alterações:** esta
 - **Resumo:** reorganizei o jogo mobile Terras da Coroa com limites de construção
   por fase, pesquisas obrigatórias, 9 estágios, níveis 1–5, castelo central e
-  impostos; também organizei este repositório.
+  impostos. Na sessão de 09/12, adicionei rivais com dificuldade, diplomacia,
+  batalha de tropas, cavalaria, menu interno temporário e o registro em
+  `ATUALIZACOES/`.
 
 O registro completo de cada alteração está em [`ALTERACOES.md`](ALTERACOES.md).

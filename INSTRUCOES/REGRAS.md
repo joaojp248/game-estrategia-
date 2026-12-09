@@ -8,6 +8,7 @@ Convenções que toda IA (ou pessoa) deve seguir ao alterar o jogo.
 - `ias/<nome-da-ia>/` guarda **o registro** daquela IA: `README.md` (resumo) e
   `ALTERACOES.md` (lista detalhada com data).
 - `INSTRUCOES/` guarda **a instrução geral**: status, regras e índices.
+- `ATUALIZACOES/` guarda o **registro público e datado** do que mudou, onde e por quem.
 - Cada IA tem a sua própria pasta e **nunca** edita a pasta de outra IA.
 - Pastas novas de IA começam pelo modelo em `ias/_modelo/`.
 
@@ -24,4 +25,5 @@ Convenções que toda IA (ou pessoa) deve seguir ao alterar o jogo.
 1. `node build.js` em `jogo/`.
 2. Abrir `jogo/index.html` e testar no tamanho de celular (ex.: 360×640, 390×844).
 3. Conferir o console sem erros.
-4. Registrar em `ias/<nome-da-ia>/ALTERACOES.md` e atualizar `INSTRUCOES/STATUS.md`.
+4. Registrar em `ias/<nome-da-ia>/ALTERACOES.md`, criar a entrada em
+   `ATUALIZACOES/` e atualizar `INSTRUCOES/STATUS.md`.

@@ -80,3 +80,63 @@ Sessão de 08/12/2026 · jogo Terras da Coroa.
 - Fluxos testados: fundação do reino, limites de construção, pesquisa, melhoria de
   nível, invasão do castelo central, imposto manual e automático, fases até o
   Império.
+
+## 7. Rivais, dificuldade, batalha e cavalaria (09/12/2026)
+
+Sessão seguinte, modelo **DeepSeek V4.1 Flash Free**.
+
+### Dificuldade e rivais
+
+- `DIFFICULTIES` com quatro níveis: Pacífico (1 rival fraco), Senhor da guerra
+  (2 rivais), Conquistador (3 agressivos) e Lenda (3 ferozes e rápidos).
+- Seletor de dificuldade na criação do mundo; a escolha é salva no mundo, aparece
+  na lista de mundos, no botão de entrada e no estado do reino.
+- `AI_ROSTER` com Casa do Lobo, Baronato de Cinza e Irmandade do Carvalho; posições
+  determinísticas no mapa (`findAiSpot`), capital/estandarte desenhados, seleção
+  por toque e painel próprio.
+- Persistência em `realm.ais` e no save; mundos antigos recebem os campos novos.
+- Crescimento por estágio, relação, mudança de postura, declaração de guerra,
+  saques com defesa por força do reino, presentes e apoio de aliados.
+
+### Diplomacia
+
+- Presente, trégua (temporária), aliança, apoio militar, declaração de guerra,
+  rompimento de trégua e traição de aliança, com custos e efeitos na aprovação.
+
+### Batalha de tropas
+
+- `realm.aiBattle` com rodadas, poder inimigo, três táticas (assalto, flechas e
+  flanco), baixas dos dois lados, pausa automática do tempo e relatório final.
+- Vitória derrota o rival, rende saque e deixa ruínas no mapa; derrota/recuo
+  preservam o rival e pedem reorganização.
+- O save durante a batalha é limpo ao recarregar para evitar estado preso.
+
+### Cavalaria
+
+- Pesquisa **Sela e esporas** (`riding`), treino no quartel, contagem em
+  `strength()`, desenho no quartel e bônus na tática de flanco.
+- `realm.cavalry` inicializado em saves antigos.
+
+### Interface e correções
+
+- Botão **Rivais**, diálogos `rivalsBox`, `battleBox` e `devBox`, cartões e barras
+  de relação.
+- Menu interno temporário: 7 toques no título de Configurações ou `Ctrl+Shift+D`;
+  ouro, recursos, exército, liberar tudo, tempo 2x e recursos infinitos.
+- Corrigido conflito de CSS legado (`#realmNav button`) que impedia o layout
+  compacto do cabeçalho em 360 px; navegação agora fica em uma linha.
+- Ícones dos diálogos passaram a usar traço dourado em vez de silhueta preta.
+- Ajuda e textos de status atualizados; `INSTRUCOES/DEV.md` documenta a remoção do
+  menu interno; `ATUALIZACOES/` criado com índice e entrada datada.
+
+### Testes desta sessão
+
+- `node build.js` e validação dos dois scripts inline: OK.
+- Navegador: criação de mundos nas dificuldades normal, difícil e lendário
+  (2, 3 e 3 rivais) e pacífico (1 rival).
+- Diplomacia: presente, aliança, apoio militar, traição, trégua e guerra.
+- Batalha: vitória com relatório/saque, derrota, recuo e persistência.
+- Rivais: crescimento, saque bem-sucedido, incursão repelida e toque no estandarte.
+- Cavalaria: pesquisa, treino, incremento e força do reino.
+- Menu interno: 7 toques, atalho de teclado, todos os botões e tempo 2x.
+- Layout: 360×640, 390×844 e console sem erros.

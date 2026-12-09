@@ -9,7 +9,8 @@ Interface em pt-BR, feita para telefone em modo retrato.
 |---|---|
 | `jogo/` | O jogo completo: build final jogável (`index.html`), código-fonte e guia |
 | `ias/` | Uma pasta por IA que alterou o projeto, com o registro de cada alteração |
-| `INSTRUCOES/` | Instrução geral: como navegar, regras e status do que está sendo feito |
+| `INSTRUCOES/` | Instrução geral: como navegar, regras, status e remoção do menu interno |
+| `ATUALIZACOES/` | Registro público e datado: o que mudou, onde, por quem e quando |
 
 ## Começar rápido
 
@@ -21,4 +22,7 @@ Interface em pt-BR, feita para telefone em modo retrato.
 
 Jogo jogável com 9 fases (Povoado → Império), limites de construção por fase,
 pesquisas obrigatórias, níveis 1–5 em todas as construções, invasão do castelo
-central, coroação e coleta de impostos. Detalhes em `INSTRUCOES/STATUS.md`.
+central, coroação e coleta de impostos. Até três rivais disputam cada mapa conforme
+a dificuldade escolhida, com diplomacia (presente, trégua, aliança e guerra) e
+batalha de tropas em rodadas, incluindo cavalaria. Detalhes em
+`INSTRUCOES/STATUS.md` e o histórico em `ATUALIZACOES/`.

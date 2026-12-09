@@ -15,7 +15,9 @@ zoom flutuante e um menu ilustrado com o castelo ao entardecer.
 7. Quase toda construção exige uma pesquisa concluída no laboratório (consulte o livro de construções para ver qual).
 8. Selecione construções no mapa para atribuir famílias (+/−) e melhorar até o nível 5. Os níveis 4 e 5 exigem fases avançadas.
 9. Arraste o mapa para explorar e use os botões **− / +** logo acima do painel.
-10. Na reta final, invada o castelo central, cobre impostos e chegue ao Império.
+10. Toque no estandarte de um rival (ou em **Rivais**) para negociar: presente, trégua, aliança ou guerra.
+11. Treine lanceiros, arqueiros e cavalaria no quartel. Na batalha, escolha uma tática por rodada: assalto, chuva de flechas ou cavalaria pelos flancos.
+12. Na reta final, invada o castelo central, cobre impostos e chegue ao Império.
 
 ## O que foi implementado nesta versão
 
@@ -37,6 +39,10 @@ zoom flutuante e um menu ilustrado com o castelo ao entardecer.
 - **Pesquisa obrigatória**: quase todos os prédios pedem uma tecnologia do laboratório antes de serem erguidos.
 - **Níveis 1–5** em todas as construções, com custos crescentes e efeitos melhores por nível; lote, vagas, armazenamento e produção acompanham o nível.
 - **Reta final**: 9 fases, invasão do castelo central com força e Engenharia de cerco, coroação e coleta periódica de impostos (ouro e comida) para chegar ao Império.
+- **Rivais e dificuldade**: ao criar o mundo, escolha Pacífico, Senhor da guerra, Conquistador ou Lenda. Cada mapa recebe de 1 a 3 casas rivais, com capital no mapa, crescimento, saques e relação própria.
+- **Diplomacia**: presente, trégua, aliança, apoio militar, declaração de guerra, rompimento de trégua e traição.
+- **Batalha de tropas**: rodadas com assalto de lanceiros, chuva de flechas ou cavalaria pelos flancos; baixas dos dois lados, saque na vitória e relatório final.
+- **Cavalaria**: pesquisada com “Sela e esporas”, treinada no quartel e usada para flanquear.
 - Combate, comércio, pesquisa, portos, castelo e fortaleza imperial mantidos do projeto original.
 
 ## Dica

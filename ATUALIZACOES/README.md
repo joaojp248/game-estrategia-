@@ -1,0 +1,23 @@
+# Atualizações do projeto
+
+Registro público do que mudou, onde mudou, quem alterou e quando. Serve para
+acompanhar a evolução do jogo sem precisar ler o histórico inteiro do Git.
+
+## Como registrar
+
+1. Crie um arquivo `AAAA-MM-DD-HHMM-resumo-curto.md` nesta pasta.
+2. Preencha **data/hora**, **autor**, **o que mudou**, **onde mudou** e **como testar**.
+3. Adicione a entrada na tabela abaixo.
+4. Se a mudança for técnica, detalhe também em `ias/<nome-da-ia>/ALTERACOES.md`.
+
+## Índice
+
+| Data e hora (UTC−3) | Autor | Resumo | Registro |
+|---|---|---|---|
+| 09/12/2026 · 11:15 | OpenCode (DeepSeek V4.1 Flash Free) | Rivais com dificuldade, diplomacia, batalha de tropas, cavalaria e menu interno | [Abrir](2026-12-09-1115-rivais-batalha-diplomacia.md) |
+
+## Linha do tempo anterior
+
+As rodadas de 08/12/2026 (redesign mobile, 9 fases, níveis 1–5, cerco central,
+impostos, conquistas e correções) estão documentadas em
+`ias/opencode/ALTERACOES.md`.

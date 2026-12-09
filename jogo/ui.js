@@ -60,6 +60,7 @@ if(header){
           <button id="mainMenu" class="navbtn" title="Menu" aria-label="Abrir menu">${svg('menu')}<span>Menu</span></button>
           <button id="territoryBtn" class="navbtn" aria-pressed="false" title="Ver território" aria-label="Ver território">${svg('map')}<span>Território</span></button>
           <button id="growthBtn" class="navbtn" title="Desenvolvimento do reino" aria-label="Desenvolvimento do reino">${svg('sprout')}<span>Desenvolvimento</span></button>
+          <button id="rivalsBtn" class="navbtn" title="Rivais e diplomacia" aria-label="Rivais e diplomacia">${svg('shield')}<span>Rivais</span></button>
         </nav>
       </div>
       <div id="resources" class="chips" aria-label="Recursos"></div>
@@ -185,6 +186,13 @@ if(welcome){
       <div class="sheetHead">${svg('hammer')}<h2>Fundar um mundo</h2></div>
       <label>Nome do reino<input id="worldName" maxlength="32" placeholder="Vale das Marés"></label>
       <label>Semente do mapa <small>(opcional)</small><input id="worldSeed" inputmode="numeric" placeholder="Aleatória"></label>
+      <fieldset class="diffPick" id="diffPick">
+        <legend>Dificuldade do mundo</legend>
+        <label class="diffOpt"><input type="radio" name="difficulty" value="pacifico"><span><b>Pacífico</b><small>1 rival fraco · aprenda sem pressa</small></span></label>
+        <label class="diffOpt"><input type="radio" name="difficulty" value="normal" checked><span><b>Senhor da guerra</b><small>2 rivais · disputa equilibrada</small></span></label>
+        <label class="diffOpt"><input type="radio" name="difficulty" value="dificil"><span><b>Conquistador</b><small>3 rivais agressivos</small></span></label>
+        <label class="diffOpt"><input type="radio" name="difficulty" value="lendario"><span><b>Lenda</b><small>3 rivais ferozes e rápidos</small></span></label>
+      </fieldset>
       <button id="makeWorld" class="primary">Criar e salvar</button>
     </div>
     <p id="worldMsg" role="status"></p>
@@ -200,12 +208,14 @@ if(welcome){
   <div id="help" hidden>
     <div class="sheetHead">${svg('book')}<h2>Como jogar</h2></div>
     <ol class="steps">
-      <li><b>Funde o reino.</b> Crie um mundo, entre no save, toque numa clareira de terra firme e confirme.</li>
+      <li><b>Funde o reino.</b> Crie um mundo, escolha a dificuldade, entre no save, toque numa clareira de terra firme e confirme.</li>
       <li><b>Construa.</b> Casas criam vagas; serrarias, pedreiras e fazendas produzem.</li>
       <li><b>Atribua famílias.</b> Selecione uma construção e use + Família para produzir.</li>
       <li><b>Cresça.</b> Em Desenvolvimento, cumpra as metas e avance até a cidade fortificada.</li>
+      <li><b>Enfrente os rivais.</b> Até três casas inimigas disputam o vale. Toque no estandarte delas ou no botão Rivais para negociar, trocar presentes, firmar trégua/aliança ou atacar.</li>
+      <li><b>Batalha de tropas.</b> Treine lanceiros, arqueiros e cavalaria no quartel e escolha uma tática a cada rodada: assalto, chuva de flechas ou flanco.</li>
     </ol>
-    <p class="tip">O ano tem quatro estações: verão e outono rendem mais nas fazendas; no inverno elas param e a comida consome mais. Estoque no outono e construa celeiros.</p>
+    <p class="tip">O ano tem quatro estações: verão e outono rendem mais nas fazendas; no inverno elas param e a comida consome mais. Estoque no outono e construa celeiros. Rivais em guerra saqueiam recursos; torres, castelo e um exército forte ajudam a repelir as incursões.</p>
     <button id="backHelp">Voltar</button>
   </div>
   <div id="restart" hidden>
@@ -215,4 +225,45 @@ if(welcome){
     <button id="erase" class="danger" style="margin-top:7px">Substituir e recomeçar</button>
   </div>`);
 }
+
+/* ---- diálogos de rivais, batalha e ferramentas internas ---- */
+document.body.insertAdjacentHTML('beforeend', `
+<dialog id="rivalsBox">
+  <div class="dialogIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg></div>
+  <h2>Rivais do vale</h2>
+  <p class="rivalIntro">Cada rival cresce, cobra respeito e pode atacar seu reino. Toque em um rival para negociar ou lutar.</p>
+  <div id="rivalsList"></div>
+  <button id="rivalsClose">Fechar</button>
+</dialog>
+<dialog id="battleBox">
+  <div class="dialogIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-sword"/></svg></div>
+  <h2 id="battleTitle">Batalha de tropas</h2>
+  <p id="battleInfo"></p>
+  <p id="battleLog" role="status" aria-live="polite"></p>
+  <div id="battleActions"></div>
+  <button id="battleRetreat">Recuar do combate</button>
+</dialog>
+<dialog id="devBox">
+  <div class="dialogIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-hammer"/></svg></div>
+  <h2>Ferramentas internas</h2>
+  <p class="devWarn">Uso de desenvolvimento. Remover antes do lançamento.</p>
+  <div class="devGrid">
+    <button id="devGold">+1.000 ouro</button>
+    <button id="devGoods">+500 de cada</button>
+    <button id="devArmy">+10 lanceiros, arqueiros e cavalaria</button>
+    <button id="devUnlock">Liberar tudo</button>
+  </div>
+  <label class="toggle"><input id="devSpeed" type="checkbox"><span><b>Tempo em 2x</b><small>Adianta dois ciclos por vez.</small></span></label>
+  <label class="toggle"><input id="devInfinite" type="checkbox"><span><b>Recursos infinitos</b><small>Mantém os estoques cheios a cada ciclo.</small></span></label>
+  <button id="devClose">Fechar</button>
+</dialog>`);
+
+/* Acesso discreto: 7 toques no título de Configurações. */
+let devTaps=0,devTapTimer=0;
+document.getElementById('prefs')?.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('.sheetHead'))return;
+  clearTimeout(devTapTimer);devTaps++;
+  devTapTimer=setTimeout(()=>{devTaps=0},1400);
+  if(devTaps>=7){devTaps=0;window.dispatchEvent(new CustomEvent('coroa:dev'))}
+});
 })();
