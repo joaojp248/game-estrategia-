@@ -3,6 +3,7 @@
 - **Data e hora:** 09/12/2026 · 11:15 (UTC−3)
 - **Autor:** OpenCode · DeepSeek V4.1 Flash Free
 - **Tipo:** funcionalidade + balanceamento + interface
+- **Publicação:** commit `f7be46b` na branch `main`
 - **Situação:** publicado no jogo; menu de desenvolvedor é temporário
 
 ## O que mudou
