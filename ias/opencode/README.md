@@ -10,4 +10,5 @@ IA de codificação rodando no harness OpenCode.
   batalha de tropas, cavalaria, menu interno temporário e o registro em
   `ATUALIZACOES/`.
 
-O registro completo de cada alteração está em [`ALTERACOES.md`](ALTERACOES.md).
+O histórico até 09/12/2026 está em [`ALTERACOES.md`](ALTERACOES.md). As entradas
+novas ficam em [`ALTERACOES/`](ALTERACOES/), um arquivo por tarefa.

@@ -11,6 +11,8 @@ Convenções que toda IA (ou pessoa) deve seguir ao alterar o jogo.
 - `ATUALIZACOES/` guarda o **registro público e datado** do que mudou, onde e por quem.
 - Cada IA tem a sua própria pasta e **nunca** edita a pasta de outra IA.
 - Pastas novas de IA começam pelo modelo em `ias/_modelo/`.
+- Trabalho em paralelo: uma tarefa por chat, na própria branch/worktree. O fluxo
+  completo está em [`FLUXO.md`](FLUXO.md) e o quadro em `../TAREFAS.md`.
 
 ## Jogo
 
@@ -22,8 +24,8 @@ Convenções que toda IA (ou pessoa) deve seguir ao alterar o jogo.
 
 ## Antes de enviar
 
-1. `node build.js` em `jogo/`.
+1. `npm run verificar` (gera o build e roda o smoke test).
 2. Abrir `jogo/index.html` e testar no tamanho de celular (ex.: 360×640, 390×844).
 3. Conferir o console sem erros.
-4. Registrar em `ias/<nome-da-ia>/ALTERACOES.md`, criar a entrada em
-   `ATUALIZACOES/` e atualizar `INSTRUCOES/STATUS.md`.
+4. Registrar em `ias/<nome-da-ia>/ALTERACOES/`, criar a entrada em
+   `ATUALIZACOES/` (o `STATUS.md` e os índices são do chat integrador).

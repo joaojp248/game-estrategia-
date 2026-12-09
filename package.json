@@ -1,0 +1,12 @@
+{
+  "name": "terras-da-coroa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jogo de estratégia medieval para celular em HTML único e offline.",
+  "scripts": {
+    "build": "node jogo/build.js",
+    "serve": "node jogo/server.js",
+    "test": "node testes/smoke.js",
+    "verificar": "npm run build && npm test"
+  }
+}

@@ -5,10 +5,12 @@ acompanhar a evolução do jogo sem precisar ler o histórico inteiro do Git.
 
 ## Como registrar
 
-1. Crie um arquivo `AAAA-MM-DD-HHMM-resumo-curto.md` nesta pasta.
+1. Crie um arquivo `AAAA-MM-DD-HHMM-resumo-curto.md` nesta pasta, usando
+   [`_modelo.md`](_modelo.md) como base.
 2. Preencha **data/hora**, **autor**, **o que mudou**, **onde mudou** e **como testar**.
-3. Adicione a entrada na tabela abaixo.
-4. Se a mudança for técnica, detalhe também em `ias/<nome-da-ia>/ALTERACOES.md`.
+3. Se a mudança for técnica, detalhe também em `ias/<nome-da-ia>/ALTERACOES/`.
+4. NÃO edite a tabela abaixo enquanto a tarefa está em andamento: o chat integrador
+   adiciona a linha no merge.
 
 ## Índice
 

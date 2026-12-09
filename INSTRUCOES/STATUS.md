@@ -14,6 +14,8 @@ Atualizado em 09/12/2026.
 - Reta final: invasão do castelo central com força + Engenharia de cerco, coroação
   e imposto periódico de ouro e comida até o Império.
 - Repositório organizado: `jogo/`, `ias/` e `INSTRUCOES/`.
+- **Trabalho em vários chats:** `AGENTS.md`, quadro `TAREFAS.md`, comandos em
+  `.opencode/` e fluxo documentado em `INSTRUCOES/FLUXO.md`.
 - Conquistas com bônus permanentes, sons opcionais, caminhos no mapa e dicas do próximo passo.
 - Batalha de cerco ao castelo central em rodadas (em vez de conquista instantânea).
 - Entrada com “Entrar no save” liberada só depois de criar/salvar um mundo.
