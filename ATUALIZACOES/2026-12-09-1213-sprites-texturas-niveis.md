@@ -1,0 +1,63 @@
+# Sprites com textura, castelo evolutivo e enfeites de nível
+
+- **Data e hora:** 09/12/2026 · 12:13 (UTC−3)
+- **Autor:** OpenCode · SubQ Savant 1.4
+- **Tarefa:** sprites e texturas dos níveis 4–5 (linha nova no quadro; `TAREFAS.md` ainda não atualizado)
+- **Branch/PR:** `tarefa/ui-sprites-niveis-45`
+- **Tipo:** interface
+- **Situação:** em revisão
+
+## O que mudou
+
+### Textura e profundidade nos prédios
+
+Todos os sprites de construções (Vila, Produção, Comércio, Fortificações e as
+variações de nível 2 e 3) agora recebem, uma única vez, um acabamento:
+
+- sombra suave atrás da silhueta;
+- luz quente no canto superior e sombra fria no inferior;
+- grão fino de material, aplicado só nos pixels opacos.
+
+O resultado é um visual menos chapado, mais próximo do acabamento das casas,
+sem alterar o desenho original. O processo é feito por sprite e guardado em
+cache, sem custo a cada quadro.
+
+### Castelo do reino
+
+- Níveis 2–5 ganham torres laterais de pedra com ameias.
+- A partir do nível 3, as torres recebem bandeiras (dourada e rubra).
+- Nível 4 adiciona uma cúpula dourada sobre o prédio principal.
+- Nível 5 ganha um brilho dourado em volta, além do anel no chão.
+
+### Níveis 4 e 5
+
+- Tochas acesas ladeiam a entrada de qualquer construção nos níveis 4 e 5,
+  com brilho suave.
+- Nível 5 ganha um anel dourado tracejado no piso, além das bandeiras que já
+  existiam.
+
+## Onde mudou
+
+| Arquivo | Mudança |
+|---|---|
+| `jogo/index.dev.html` | `textured()` com cache e grão determinístico; `sprite()` usa a versão texturizada; `castleDressing()`; tochas e anel em `levelTrim()`. |
+| `jogo/index.html` | Build autocontido gerado por `build.js`. |
+| `ATUALIZACOES/` | Este registro. |
+| `ias/opencode/ALTERACOES/` | Registro técnico da tarefa. |
+
+## Como testar
+
+1. Abra `jogo/index.html` no navegador.
+2. Em 360×640 e 390×844, funde um reino e construa um castelo do reino.
+3. Melhore o castelo até o nível 5: torres, bandeiras, cúpula e brilho
+   aparecem em níveis diferentes.
+4. Melhore qualquer prédio aos níveis 4 e 5: tochas e anel dourado aparecem.
+5. Aproxime o mapa e compare o acabamento dos prédios com o das casas.
+6. Confira no console: sem erros; árvores, pessoas e ícones não mudaram.
+
+## Observações
+
+- O desenho original do atlas é preservado; o acabamento é aplicado por cima.
+- A intensidade fica em `textured()` (gradiente e grão); dá para desligar por
+  tipo removendo a chave de `texturedKeys`.
+- Compatível com saves antigos: nada muda no formato salvo.
