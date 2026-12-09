@@ -200,7 +200,7 @@ if(welcome){
   <div id="help" hidden>
     <div class="sheetHead">${svg('book')}<h2>Como jogar</h2></div>
     <ol class="steps">
-      <li><b>Funde o reino.</b> Entre no mapa, toque numa clareira de terra firme e confirme.</li>
+      <li><b>Funde o reino.</b> Crie um mundo, entre no save, toque numa clareira de terra firme e confirme.</li>
       <li><b>Construa.</b> Casas criam vagas; serrarias, pedreiras e fazendas produzem.</li>
       <li><b>Atribua famílias.</b> Selecione uma construção e use + Família para produzir.</li>
       <li><b>Cresça.</b> Em Desenvolvimento, cumpra as metas e avance até a cidade fortificada.</li>

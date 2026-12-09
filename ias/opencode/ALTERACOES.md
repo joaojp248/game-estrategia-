@@ -68,6 +68,10 @@ Sessão de 08/12/2026 · jogo Terras da Coroa.
 - **Conquistas (10 medalhas)** com bônus permanentes (vagas, produção, pesquisa, força, imposto) listadas no diálogo de Desenvolvimento; inclui metas pós-Império (Imperador, cofre cheio, mestre construtor, vale próspero).
 - **Sons sintetizados** (WebAudio, sem arquivos) ao construir, melhorar, pesquisar, cobrar moedas e clicar, com a opção “Sons do jogo” nas preferências.
 - **Níveis 4–5 mais ricos**: bandeiras extras, detalhes dourados e pináculo nas casas.
+- **Menu de entrada**: a opção “Entrar no save” só habilita depois que existe um mundo/save; antes disso o botão mostra “Nenhum save ainda” e o caminho é criar um mundo.
+- **Batalha de cerco ao castelo central**: em vez de conquista instantânea, o cerco tem guarnição inimiga, rodadas de ataque com baixas dos dois lados, vitória (coroação) ou derrota (perde lanceiros), com acampamento desenhado no mapa.
+- **Correção de “undefined”** no cartão de melhoria: efeitos definidos para todas as construções.
+- Ajuda atualizada para o novo fluxo de entrada (criar mundo → entrar no save).
 
 ## 6. Testes
 

@@ -15,6 +15,8 @@ Atualizado em 08/12/2026.
   e imposto periódico de ouro e comida até o Império.
 - Repositório organizado: `jogo/`, `ias/` e `INSTRUCOES/`.
 - Conquistas com bônus permanentes, sons opcionais, caminhos no mapa e dicas do próximo passo.
+- Batalha de cerco ao castelo central em rodadas (em vez de conquista instantânea).
+- Entrada com “Entrar no save” liberada só depois de criar/salvar um mundo.
 
 ## Em andamento
 

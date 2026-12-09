@@ -199,6 +199,7 @@ function drawVillage(){
  else sprite(b.type==='fort'?(realm.crowned?'Fortificações/castelo-imperial':'Apoio/fortaleza-neutra'):kinds[b.type][1],pos,b.type==='fort'?42:30);
  }
 if(active&&!mode&&!menu&&!atFort&&active.type!=='dock'&&level(active)<MAX_LEVEL)outlineLot(active,level(active)+1,!lotError(active,level(active)+1,active));
+if(realm.battle)drawSiege();
 sailPaint();if(realm.spears||realm.bows){const post=sites.find(b=>b.type==='barracks');if(post)for(let i=0;i<Math.min(5,realm.spears+realm.bows);i++)sprite(i<realm.spears?'Habitantes/lanceiro':'Habitantes/arqueiro',{x:post.x-4+i*2,y:post.y+2},14)}
  if(mode&&point){ctx.strokeStyle=problem()?'#ffab86':'#ffedac';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(ox+point.x*scale,oy+point.y*scale,12*scale/terrainRatio,5*scale/terrainRatio,0,0,Math.PI*2);ctx.stroke();sprite(kinds[mode][1],point,30,.75)}
 }
@@ -271,9 +272,13 @@ function panel(){territoryBtn.disabled=!sites.length;progressUpdate();
  if(point&&sites.length&&!inTerritory(point)&&mode!=='outpost')action('Planejar posto',beginOutpost,paused);
  if(sites.length)action('Cancelar',()=>{mode='';point=null;refresh()})
  }else if(menu){title='Livro de construções';detail='Escolha um edifício para ver onde construir.';book()
- }else if(atFort){title=realm.crowned?'Fortaleza conquistada':'Castelo central';const won=realm.crowned;
- if(!won){detail='Guarnição imperial · exige '+stages[6]+', 40 de força, quartel, Engenharia de cerco e 28 comida. Seu reino tem '+strength()+'.';
-  offer('Invadir o castelo central · 28 comida',{food:28},()=>{realm.crowned=true;realm.stage=Math.max(realm.stage,7);realm.taxReady=ticks+20;realm.taxCount=realm.taxCount||0;sfx('upgrade');toast('O castelo central caiu! Recolha impostos para consolidar o Império.')},realm.stage<6||strength()<40||!has('barracks')||!realm.learned.includes('siege'));
+ }else if(atFort){title=realm.battle?'Cerco ao castelo central':realm.crowned?'Fortaleza conquistada':'Castelo central';const won=realm.crowned;
+ if(realm.battle){const st=realm.battle;
+  detail='Guarnição inimiga '+st.enemy+' · sua força no cerco '+st.hp+' · rodada '+st.round+'. '+(st.log||'');
+  action('Atacar · rodada '+(st.round+1),attackSiege,paused||st.enemy<=0);
+  action('Recuar do cerco',()=>{realm.battle=null;save();refresh()},paused);
+ }else if(!won){detail='Guarnição imperial · exige '+stages[6]+', 40 de força, quartel, Engenharia de cerco e 28 comida. Seu reino tem '+strength()+'.';
+  offer('Iniciar o cerco · 28 comida',{food:28},startSiege,realm.stage<6||strength()<40||!has('barracks')||!realm.learned.includes('siege'));
  }else{const t=taxYield(),ready=ticks>=(realm.taxReady||0);
   detail='Seu reino governa o vale. Imposto disponível: '+t.gold+' ouro e '+t.food+' comida · '+(realm.taxCount||0)+' coletas ('+(realm.taxGold||0)+' ouro).';
   action(ready?'Cobrar imposto · '+t.gold+' ouro + '+t.food+' comida':'Imposto em '+Math.ceil(((realm.taxReady||0)-ticks)*4)+' s',()=>{if(!ready||paused)return;const g=Math.min(t.gold,space('gold')),f=Math.min(t.food,space('food'));if(!g&&!f){toast('Armazém cheio: libere espaço para cobrar.');return}goods.gold+=g;goods.food+=f;realm.taxGold=(realm.taxGold||0)+g;realm.taxCount=(realm.taxCount||0)+1;realm.taxRate=t.gold;realm.taxReady=ticks+30;save();refresh();sfx('coin');toast('Imposto cobrado: '+g+' ouro e '+f+' comida.')},paused||!ready||(space('gold')<1&&space('food')<1));
@@ -333,7 +338,7 @@ const defs={
 Object.assign(kinds,defs);
 goods.iron??=0;goods.gold??=0;
 const realm=Object.assign({learned:[],research:null,training:null,spears:0,bows:0,crowned:false},saved?.realm);
-realm.medals??=[];realm.taxRate??=0;realm.taxGold??=0;realm.taxFull??=false;realm.taxCount??=0;realm.taxReady??=0;
+realm.medals??=[];realm.battle??=null;realm.taxRate??=0;realm.taxGold??=0;realm.taxFull??=false;realm.taxCount??=0;realm.taxReady??=0;
 // Four seasons drive farm yields and winter hunger.
 const seasons=[['Primavera','🌱'],['Verão','☀️'],['Outono','🍂'],['Inverno','❄️']];
 const SEASON_TICKS=30;
@@ -396,6 +401,22 @@ function has(type){return sites.some(b=>b.type===type)}
 function strength(){return realm.spears*(1+Math.max(1,bestLevel('barracks')))+realm.bows*3+sites.reduce((n,b)=>b.type==='tower'?n+2*level(b):n,0)+(has('castle')?1+2*bestLevel('castle'):0)+(medal('army')?2:0)+(medal('empire')?2:0)}
 function millPower(){return bestLevel('mill')+Math.max(0,countType('mill')-1)}
 function taxYield(){return {gold:2+Math.floor(families/4)+Math.floor(realm.stage/2)+(medal('crown')?2:0)+(medal('wealth')?1:0),food:3+Math.floor(families/2)}}
+// Cerco ao castelo central: cada ataque é uma rodada com baixas dos dois lados.
+function startSiege(){
+ if(goods.food<28)return;
+ goods.food-=28;
+ realm.battle={enemy:32+realm.stage,hp:Math.max(10,strength()),round:0,log:'O cerco começou. Ataque quando estiver pronto.'};
+ save();refresh();sfx('upgrade')
+}
+function attackSiege(){
+ const st=realm.battle;if(!st||paused)return;
+ const hit=Math.max(1,Math.round(strength()/10)+(medal('army')?1:0)),back=Math.max(1,Math.round(st.enemy/12));
+ st.enemy=Math.max(0,st.enemy-hit);st.hp=Math.max(0,st.hp-back);st.round++;
+ st.log='Rodada '+st.round+': você causou '+hit+' e sofreu '+back+'.';
+ if(st.enemy<=0){realm.battle=null;realm.crowned=true;realm.stage=Math.max(realm.stage,7);realm.taxReady=ticks+20;realm.taxCount=realm.taxCount||0;sfx('upgrade');toast('O castelo central caiu! Recolha impostos para consolidar o Império.')}
+ else if(st.hp<=0){realm.battle=null;const loss=Math.min(realm.spears,2);realm.spears-=loss;sfx('click');toast(loss?'Cerco repelido! Você perdeu '+loss+' lanceiro(s). Reforce o exército e tente de novo.':'Cerco repelido! Reforce o exército e tente de novo.')}
+ save();refresh()
+}
 function gainFor(b){if(b.type==='food'&&winter())return 0;return level(b)-1+(bonus(b,b.type)?2:1)+(realm.learned.includes('tools')&&['rock','wood','iron','gold'].includes(b.type)?1:0)+(b.type==='food'?millPower()+Number(realm.learned.includes('crop'))+seasonFarmBonus()+(medal('farm')?1:0):0)+(b.type==='wood'&&medal('wood')?1:0)+(medal('builder')&&['rock','iron'].includes(b.type)?1:0)}
 function commit(fn){if(paused)return;fn();save();refresh()}
 function offer(text,cost,fn,locked=false){const afford=()=>Object.entries(cost).every(([k,v])=>goods[k]>=v);return action(text,()=>commit(()=>{if(locked||!afford())return;for(const [k,v] of Object.entries(cost))goods[k]-=v;fn()}),paused||locked||!afford())}
@@ -452,6 +473,7 @@ if(!realm.stageVersion||realm.stageVersion<3){
  realm.stageVersion=3;
 }
 if(realm.crowned)realm.stage=Math.max(realm.stage,7);
+if(realm.crowned)realm.battle=null;
 realm.stage=Math.max(0,Math.min(stages.length-1,Number(realm.stage)||0));
 const extraCost={lab:{rock:6},barracks:{rock:6},mill:{rock:4},market:{rock:3},trade:{rock:5,gold:3},tower:{rock:8},castle:{rock:22,iron:8},gold:{rock:3},barn:{rock:2}};
 const resourceName={wood:'madeira',rock:'pedra',food:'comida',gold:'ouro',iron:'ferro'};
@@ -561,8 +583,11 @@ function setupPrefs(){document.body.classList.toggle('large',!!prefs.text);el('r
 }
 function keepPrefs(){prefs={detail:el('rich').checked,text:el('large').checked};try{localStorage.setItem(settingsKey,JSON.stringify(prefs))}catch{}setupPrefs();render()}
 function menuPage(id){for(const page of ['home','prefs','help','restart','worlds'])el(page).hidden=id!==page}
-function openHome(){inMenu=true;el('welcome').hidden=false;el('playLabel').textContent=sites.length?'Continuar partida':'Entrar no mapa';
- const hint=document.getElementById('playHint');if(hint)hint.textContent=sites.length?((saved?.name||'Seu reino')+' · '+families+' '+(families===1?'família':'famílias')+' · '+stages[realm.stage]):'Escolha uma clareira e funde seu reino';
+function openHome(){inMenu=true;el('welcome').hidden=false;
+ const hasSave=!!saved||sites.length>0,play=el('play');
+ play.disabled=!hasSave;play.classList.toggle('locked',!hasSave);
+ el('playLabel').textContent=hasSave?'Entrar no save':'Nenhum save ainda';
+ const hint=document.getElementById('playHint');if(hint)hint.textContent=hasSave?((saved?.name||'Seu reino')+' · '+families+' '+(families===1?'família':'famílias')+' · '+stages[realm.stage]):'Crie um mundo para começar';
  el('newRealm').hidden=false;menuPage('home')}
 el('play').onclick=()=>{sfx('click');inMenu=false;el('welcome').hidden=true;refresh()};
 el('mainMenu').onclick=()=>{if(sites.length)save();openHome()};
@@ -575,6 +600,7 @@ function level(b){return Math.max(1,Math.min(MAX_LEVEL,b?.level||1))}
 function bestLevel(type){return sites.reduce((v,b)=>b.type===type?Math.max(v,level(b)):v,0)}
 function reach(b){return radius[b.type]?radius[b.type]+(level(b)-1)*12:0}
 const effects={camp:'+1 vaga e +12 de alcance territorial',outpost:'+12 de alcance territorial',house:'+1 vaga por nível; quintal a partir do nível 2',lab:'Cada laboratório acelera a pesquisa',barracks:'Mais força aos lanceiros por nível',mill:'Mais comida nas fazendas (todos os moinhos somam)',barn:'Mais capacidade de comida por nível',market:'+1 ouro por venda em cada nível',trade:'+1 unidade por compra em cada nível',tower:'+2 de força por nível',castle:'+1 vaga e +2 de força por nível'};
+Object.assign(effects,{wood:'Mais madeira por ciclo',rock:'Mais pedra por ciclo',food:'Mais comida por ciclo',iron:'Mais ferro por ciclo',gold:'Mais ouro por ciclo'});
 const upgradeCosts=[{wood:14,rock:8},{wood:26,rock:16,iron:6,gold:4},{wood:48,rock:34,iron:16,gold:12},{wood:80,rock:60,iron:30,gold:26}];
 // O nível 2 abre no Povoado; 3 na Aldeia; 4 na Cidade; 5 só após a coroação.
 function upgradeStage(n){return [0,1,4,7][n-2]??7}
@@ -757,6 +783,16 @@ function drawPaths(){
   ctx.strokeStyle='#b39a6b66';ctx.lineWidth=Math.max(1,scale*.18);ctx.stroke()
  }
  ctx.restore()
+}
+function drawSiege(){
+ const x=ox+fort.x*scale,y=oy+fort.y*scale;
+ ctx.save();
+ ctx.strokeStyle='#d87a5599';ctx.lineWidth=Math.max(1.2,scale*.16);ctx.setLineDash([Math.max(3,scale*.5),Math.max(3,scale*.4)]);ctx.beginPath();ctx.ellipse(x,y,26*scale,13*scale,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+ for(let i=0;i<7;i++){const a=i/7*Math.PI*2,px=x+Math.cos(a)*24*scale,py=y+Math.sin(a)*11.5*scale;
+  ctx.fillStyle=i%2?'#8e3b2e':'#b0533a';ctx.beginPath();ctx.moveTo(px,py-Math.max(1.5,scale*.5));ctx.lineTo(px-Math.max(1.6,scale*.55),py+Math.max(1.6,scale*.55));ctx.lineTo(px+Math.max(1.6,scale*.55),py+Math.max(1.6,scale*.55));ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e6cd9b';ctx.beginPath();ctx.arc(px,py+Math.max(2,scale*.65),Math.max(.5,scale*.16),0,Math.PI*2);ctx.fill()}
+ ctx.restore();
+ for(let i=0;i<Math.min(6,realm.spears+realm.bows);i++)sprite(i<realm.spears?'Habitantes/lanceiro':'Habitantes/arqueiro',{x:fort.x-9+i*3,y:fort.y+15},13)
 }
 function paintPlaza(){
  if(!fort)return;
