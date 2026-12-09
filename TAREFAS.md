@@ -20,7 +20,7 @@ testes) · `docs` (documentação e registros)
 | T01 | mundo | Criação de mundo: tamanho do mapa e abundância de recursos | — | — | IDEIA | — |
 | T02 | guerra | Mecânica de guerra: revisar batalhas e rivalidade | — | — | IDEIA | — |
 | T03 | docs | Kit de trabalho em paralelo (AGENTS, comandos, fluxo) | chat-docs | main (integração inicial) | CONCLUIDA | AGENTS.md + INSTRUCOES/FLUXO.md |
-| T04 | ui | Sprites com textura e enfeites de níveis 4–5 | chat-ui (anterior) | tarefa/ui-sprites-niveis-45 | EM REVISAO | commit 29065d3 |
+| T04 | ui | Sprites com textura, enfeites de níveis 4–5 e metas de fase por dificuldade | chat-ui | tarefa/ui-sprites-niveis-45 | EM REVISAO | ATUALIZACOES/2026-12-09-1213-sprites-texturas-niveis.md |
 
 ## Como assumir
 
